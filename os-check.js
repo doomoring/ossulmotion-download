@@ -100,6 +100,8 @@
     var items = [].slice.call(g.querySelectorAll('input:not([type=hidden]), select, textarea, label, strong.term, th, .title, h3, h4')).filter(function (e) { return vis(e) && !inHidden(e); });
     // 들여쓴 목록(ul/ol 안쪽 여백) 안의 줄은 일부러 안쪽에 둔 하위 항목 → 비교에서 뺌
     items = items.filter(function (e) {
+      // 가운데 정렬 글(표 머리칸 등)은 시작점이 원래 다름 → 비교에서 뺌
+      if (!/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName) && getComputedStyle(e).textAlign === 'center') return false;
       for (var x = e.parentElement; x && x !== g; x = x.parentElement) {
         if (/^(UL|OL)$/.test(x.tagName)) { var ls = getComputedStyle(x); if (parseFloat(ls.paddingLeft) + parseFloat(ls.marginLeft) >= 3) return false; }
       }
