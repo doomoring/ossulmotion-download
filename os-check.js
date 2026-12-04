@@ -27,6 +27,9 @@
     var key = kind + '|' + (e ? desc(e) : msg);
     if (seen.has(key)) return;
     seen.add(key);
+    // 일부러 그렇게 둔 것 (pages.json 의 ignore) 은 빼기
+    var ig = window.__osIgnore || [], d0 = e ? desc(e) : '';
+    for (var k = 0; k < ig.length; k++) if (ig[k].kind === kind && d0.indexOf(ig[k].el || '') >= 0 && (!ig[k].msg || msg.indexOf(ig[k].msg) >= 0)) return;
     var r = e ? e.getBoundingClientRect() : null;
     issues.push({ kind: kind, msg: msg, el: e ? desc(e) : '', extra: extra || '',
       rect: r ? { x: Math.round(r.left + scrollX), y: Math.round(r.top + scrollY), w: Math.round(r.width), h: Math.round(r.height) } : null });
@@ -69,6 +72,13 @@
     var s = getComputedStyle(box), bg = rgb(s.backgroundColor);
     var hasBox = (bg && bg.a > 0.05 && Math.abs(lum(bg) - lum(bodyBg)) > 0.02) || (parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderLeftWidth) > 0 && parseFloat(s.borderRightWidth) > 0);
     if (!hasBox) return;
+    // 테두리 없이 바로 위 상자와 같은 바탕이면 눈에 상자로 안 보임 → 건너뜀
+    if (!(parseFloat(s.borderLeftWidth) > 0)) {
+      for (var up = box.parentElement; up; up = up.parentElement) {
+        var ub = rgb(getComputedStyle(up).backgroundColor);
+        if (ub && ub.a > 0.05) { if (Math.abs(lum(ub) - lum(bg)) < 0.01) return; break; }
+      }
+    }
     var R = box.getBoundingClientRect();
     if (R.width < 80 || R.height < 30 || R.width > W - 4) return;
     if (/^(INPUT|TEXTAREA|SELECT|BUTTON|IMG|VIDEO|A|LABEL)$/.test(box.tagName)) return;
@@ -88,6 +98,13 @@
   [].slice.call(document.querySelectorAll('form, .ec-base-box, fieldset, .xans-member-join, .xans-member-login')).forEach(function (g) {
     if (!vis(g) || inHidden(g)) return;
     var items = [].slice.call(g.querySelectorAll('input:not([type=hidden]), select, textarea, label, strong.term, th, .title, h3, h4')).filter(function (e) { return vis(e) && !inHidden(e); });
+    // 들여쓴 목록(ul/ol 안쪽 여백) 안의 줄은 일부러 안쪽에 둔 하위 항목 → 비교에서 뺌
+    items = items.filter(function (e) {
+      for (var x = e.parentElement; x && x !== g; x = x.parentElement) {
+        if (/^(UL|OL)$/.test(x.tagName)) { var ls = getComputedStyle(x); if (parseFloat(ls.paddingLeft) + parseFloat(ls.marginLeft) >= 3) return false; }
+      }
+      return true;
+    });
     if (items.length < 3) return;
     // 눈에 보이는 시작점: 입력칸은 칸의 왼쪽, 글은 첫 글자 왼쪽
     function startX(e) {
