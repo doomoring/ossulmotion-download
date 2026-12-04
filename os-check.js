@@ -89,16 +89,39 @@
     if (!vis(g) || inHidden(g)) return;
     var items = [].slice.call(g.querySelectorAll('input:not([type=hidden]), select, textarea, label, strong.term, th, .title, h3, h4')).filter(function (e) { return vis(e) && !inHidden(e); });
     if (items.length < 3) return;
-    var lefts = {}, rows = {};
-    items.forEach(function (e) {
-      var r = e.getBoundingClientRect(), row = Math.round(r.top / 8);
-      if (rows[row] === undefined || r.left < rows[row].left) rows[row] = { left: Math.round(r.left), e: e };
+    // 눈에 보이는 시작점: 입력칸은 칸의 왼쪽, 글은 첫 글자 왼쪽
+    function startX(e) {
+      if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)) return e.getBoundingClientRect().left;
+      var tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, null), n;
+      while ((n = tw.nextNode())) {
+        if (n.nodeType === 1) { if (/^(INPUT|IMG|svg|I)$/i.test(n.tagName) && vis(n)) return n.getBoundingClientRect().left; continue; }
+        if (n.nodeValue.trim()) { var rg = document.createRange(); rg.selectNodeContents(n); var rr = rg.getBoundingClientRect(); if (rr.width) return rr.left; }
+      }
+      var st = getComputedStyle(e); return e.getBoundingClientRect().left + parseFloat(st.paddingLeft) + parseFloat(st.borderLeftWidth);
+    }
+    // 같은 상자(배경·테두리 있는 가장 가까운 조상) 안에서만 비교
+    function boxOf(e) {
+      for (var x = e.parentElement; x && x !== g; x = x.parentElement) {
+        var s = getComputedStyle(x), b = rgb(s.backgroundColor);
+        if ((b && b.a > 0.05) || parseFloat(s.borderLeftWidth) > 0) return x;
+      }
+      return g;
+    }
+    var groups = new Map();
+    items.forEach(function (e) { var k = boxOf(e); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); });
+    groups.forEach(function (list) {
+      if (list.length < 3) return;
+      var lefts = {}, rows = {};
+      list.forEach(function (e) {
+        var r = e.getBoundingClientRect(), row = Math.round(r.top / 8), x = Math.round(startX(e));
+        if (rows[row] === undefined || x < rows[row].left) rows[row] = { left: x, e: e };
+      });
+      var arr = Object.keys(rows).map(function (k) { return rows[k]; });
+      arr.forEach(function (o) { lefts[o.left] = (lefts[o.left] || 0) + 1; });
+      var main = +Object.keys(lefts).sort(function (a, b) { return lefts[b] - lefts[a]; })[0];
+      if (lefts[main] < 2) return;
+      arr.forEach(function (o) { var d = o.left - main; if (Math.abs(d) >= 3 && Math.abs(d) <= 24) add('줄맞춤', '같은 묶음의 다른 줄보다 ' + (d > 0 ? '오른쪽으로 ' : '왼쪽으로 ') + Math.abs(d) + 'px 어긋남', o.e); });
     });
-    var arr = Object.keys(rows).map(function (k) { return rows[k]; });
-    arr.forEach(function (o) { lefts[o.left] = (lefts[o.left] || 0) + 1; });
-    var main = +Object.keys(lefts).sort(function (a, b) { return lefts[b] - lefts[a]; })[0];
-    if (lefts[main] < 2) return;
-    arr.forEach(function (o) { var d = o.left - main; if (Math.abs(d) >= 3 && Math.abs(d) <= 24) add('줄맞춤', '같은 묶음의 다른 줄보다 ' + (d > 0 ? '오른쪽으로 ' : '왼쪽으로 ') + Math.abs(d) + 'px 어긋남', o.e); });
   });
 
   // 5) 우리 색이 아닌 색 (보라·파랑 기본색) · 기본 체크칸
