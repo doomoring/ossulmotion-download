@@ -1,7 +1,7 @@
 /* 장면 만들기 — 규칙 하나: 빈 화면 → 커서들이 나와서 만든다 → 다 되면 물러난다(조용해짐).
    콤보 · 장르마다 · 3D 도형 · 그리고 더 · 이용권 · 프리셋 숫자 */
 (()=>{
-const Z=window.__oz;if(!Z)return;
+const Z=window.__oz;if(!Z)return;queueMicrotask(()=>document.documentElement.classList.add('oz-rdy'));
 const M=window.__oz.MO(),KF=M?.5:1,GP=innerWidth<=760?'gpm':'gp';
 const A=(document.currentScript.src||'').replace(/[^/]*$/,'')+'a/',{cur,box,ripple,R,MO,RM}=Z,sleep=ms=>Z.sleep(ms*KF),$=(q,r)=>(r||document).querySelector(q),$$=(q,r)=>[...(r||document).querySelectorAll(q)];
 const io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
@@ -12,15 +12,13 @@ const tw=(T,d,f)=>new Promise(ok=>{d*=KF;const t0=performance.now();const s=n=>{
 async function drag(T,el,c,{d=460,x=0,r=16,go=0}={}){let b=box(el);await c.to(b.l,x?b.t+b.h*.62:b.t,go||undefined);if(T.x)return;b=box(el);el.classList.add('oz1');await tw(T,d,k=>{const e=io(k);el.style.clipPath=`inset(0 ${(1-e)*100}% ${x?0:(1-e)*100}% 0 round ${r}px)`;c.at(b.l+b.w*e,x?b.t+b.h*.62:b.t+b.h*e)});if(!T.x)el.style.clipPath=''}
 const pop=(e,d=260)=>{e.classList.add('oz1');e.animate([{transform:'scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:d,easing:'cubic-bezier(.3,1.6,.5,1)'})};
 const press=(c)=>{ripple(c.x,c.y);c.e.firstChild.animate([{scale:1},{scale:.8},{scale:1}],{duration:190})};
-/* 보이면 만들기 시작, 완전히 나가면 비우고 다음에 다시 */
+/* 보이면 만들기 시작. 한 번 만들면 그대로 둠. 만드는 중에 지나가면 바로 완성 */
 function scene(sec,at,build,clear){if(!sec)return;if(RM){$$('.mk',sec).concat(sec.matches('.mk')?[sec]:[]).forEach(e=>e.classList.add('oz1'));build.still&&build.still();return}
- let T=null;const stop=()=>{if(!T)return;T.x=1;T.c.forEach(c=>c.bye());T=null;$$('.mk',sec).forEach(e=>{e.classList.remove('oz1','sel');e.style.clipPath='';e.getAnimations().forEach(a=>a.cancel())});clear&&clear()};
- /* 휴대폰: 만드는 중에 지나가 버리면 기다리지 않고 바로 완성 */
+ let T=null;
  const fin=()=>{if(!T||T.end)return;T.end=1;if(!T.ok){T.x=1;T.c.forEach(c=>c.bye());$$('.mk',sec).concat(sec.matches('.mk')?[sec]:[]).forEach(e=>{e.classList.add('oz1');e.style.clipPath=''});build.still&&build.still()}};
  const go=()=>{if(T)return;const t=T={x:0,c:[]};build(t).then(()=>{if(!t.x)t.ok=1}).catch(()=>{})};
- new IntersectionObserver(e=>{if(e[0].isIntersecting)go()},{rootMargin:M?'0px 0px -3% 0px':'0px 0px -26% 0px'}).observe(at||sec);
- if(M){const el=at||sec;new IntersectionObserver(e=>{const r=e[0].boundingClientRect;if(!e[0].isIntersecting&&r.height&&r.bottom<innerHeight*.5){go();fin()}},{rootMargin:'-22% 0px 0px 0px'}).observe(el)}
- else new IntersectionObserver(e=>{if(!e[0].isIntersecting)stop()}).observe(sec)}
+ new IntersectionObserver(e=>{if(e[0].isIntersecting)go()},{rootMargin:M?'0px 0px -3% 0px':'0px 0px -18% 0px'}).observe(at||sec);
+ {const el=at||sec;Z.SC.push(()=>{if(T&&T.end)return;const r=el.getBoundingClientRect();if(r.height&&r.bottom<innerHeight*.12){go();fin()}});new IntersectionObserver(e=>{const r=e[0].boundingClientRect;if(!e[0].isIntersecting&&r.height&&r.bottom<innerHeight*.5){go();fin()}},{rootMargin:'-22% 0px 0px 0px'}).observe(el)}}
 /* 휴대폰: 긴 장면은 조각마다 화면에 들어올 때 */
 const near=(T,el)=>new Promise(ok=>{const o=new IntersectionObserver(e=>{if(e[0].isIntersecting||e[0].boundingClientRect.bottom<0||T.x){o.disconnect();ok()}},{rootMargin:'0px 0px -3% 0px'});o.observe(el)});
 

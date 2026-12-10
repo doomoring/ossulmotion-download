@@ -3,7 +3,7 @@ const A=(document.currentScript.src||'').replace(/[^/]*$/,'')+'a/';
 const $=s=>document.querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)],D=document.documentElement,R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],MO=()=>innerWidth<=900,RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ── 커서 ── */
-const COL=['#ffffff','#dcff5c','#8df2b4','#f3e9ff','#ffffff','#ffd34d'],layer=$('#oz-cur')||(()=>{const d=document.createElement('div');d.id='oz-cur';d.setAttribute('aria-hidden','true');document.body.append(d);return d})(),CU=new Set();
+const COL=['#ffffff','#dcff5c','#8df2b4','#b9c6ff','#ffd34d'],layer=$('#oz-cur')||(()=>{const d=document.createElement('div');d.id='oz-cur';d.setAttribute('aria-hidden','true');document.body.append(d);return d})(),CU=new Set();
 const io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function Cur(label,o={}){const e=document.createElement('div');e.className='cu'+(o.os?' os':'');e.style.setProperty('--c',o.c||pick(COL));e.innerHTML='<svg viewBox="0 0 15 19"><path d="M1 1v14.2l3.7-3.3 2.4 5.6 2.5-1.1-2.4-5.5h5.1z"/></svg><span></span>';layer.appendChild(e);const sp=e.lastChild;
  const c={e,x:o.x||0,y:o.y||0,s:o.s||(o.os?1:R(.86,1.14)),r:0,a:0,ta:1,tw:null,dead:0,label(t){sp.textContent=t},
@@ -14,11 +14,11 @@ function Cur(label,o={}){const e=document.createElement('div');e.className='cu'+
 let lt=performance.now();(function tick(n){const dt=Math.min(.05,(n-lt)/1000);lt=n;for(const c of CU){if(c.tw){const w=c.tw,t=Math.min(1,(n-w.t0)/w.d),k=io(t),i=1-k;c.x=i*i*w.x0+2*i*k*w.cx+k*k*w.x;c.y=i*i*w.y0+2*i*k*w.cy+k*k*w.y;if(t>=1){c.tw=null;w.ok()}}else if(c.v){c.x+=c.v[0]*dt;c.y+=c.v[1]*dt;c.v[1]+=2600*dt;c.r+=c.vr*dt}
   c.a+=(c.ta-c.a)*Math.min(1,dt*16);c.e.style.transform=`translate(${c.x}px,${c.y}px) scale(${c.s}) rotate(${c.r}deg)`;c.e.style.opacity=c.a;}requestAnimationFrame(tick)})(lt);
 const box=e=>{const r=e.getBoundingClientRect();return{l:r.left+scrollX,t:r.top+scrollY,r:r.right+scrollX,b:r.bottom+scrollY,w:r.width,h:r.height}};
-let RUN=0;const sleep=ms=>new Promise(r=>setTimeout(r,ms)),edge=()=>{const W=innerWidth,H=innerHeight,s=scrollY;return pick([[R(0,W),s-30],[R(0,W),s+H+30],[-60,s+R(0,H)],[W+20,s+R(0,H)],[R(W*.2,W*.8),s+R(H*.3,H*.9)]])};
+let RUN=0;const sleep=ms=>new Promise(r=>setTimeout(r,ms)),edge=()=>{const W=innerWidth,H=innerHeight,s=scrollY;return pick([[R(0,W),s-30],[R(0,W),s+H+30],[-60,s+R(0,H)],[W+20,s+R(0,H)]])};
 const cur=(l,o={})=>{const[x,y]=o.from||edge();return Cur(l,{x,y,...o})};
 
 /* ── 글자 치기: 글은 처음부터 진짜 글자로 들어 있고(검색용), 보이는 것만 차례로 ── */
-$$('.ty').forEach(t=>{const w=document.createTreeWalker(t,4),n=[];while(w.nextNode())n.push(w.currentNode);t.setAttribute('aria-label',t.textContent);n.forEach(x=>{const f=document.createDocumentFragment();x.nodeValue.split(/(\s+)/).forEach(p=>{if(!p)return;if(/^\s+$/.test(p)){f.append(' ');return}const ww=document.createElement('span');ww.style.whiteSpace='nowrap';ww.setAttribute('aria-hidden','true');[...p].forEach(ch=>{const c=document.createElement('span');c.className='zc';c.textContent=ch;ww.append(c)});f.append(ww)});x.replaceWith(f)})});
+$$('.ty').forEach(t=>{const w=document.createTreeWalker(t,4),n=[];while(w.nextNode())n.push(w.currentNode);t.setAttribute('aria-label',t.textContent);t.classList.add('tz');n.forEach(x=>{const f=document.createDocumentFragment();x.nodeValue.split(/(\s+)/).forEach(p=>{if(!p)return;if(/^\s+$/.test(p)){f.append(' ');return}const ww=document.createElement('span');ww.style.whiteSpace='nowrap';ww.setAttribute('aria-hidden','true');[...p].forEach(ch=>{const c=document.createElement('span');c.className='zc';c.textContent=ch;ww.append(c)});f.append(ww)});x.replaceWith(f)})});
 const show=e=>$$('.zc',e).forEach(c=>c.classList.add('o'));
 async function typ(chars,label,sp,run,from,dm){const c=cur(label,from?{from}:{}),b0=box(chars[0]);const put=b=>[b.r+1,b.t+b.h*.62];await c.to(b0.l,b0.t+b0.h*.62,dm);for(const ch of chars){if(run!==RUN)break;ch.classList.add('o');const[x,y]=put(box(ch));c.at(x,y);await sleep(sp*R(.6,1.4))}return c}
 async function wipe(h,label,run,c){const b=box(h);c=c||cur(label);await c.to(b.l,b.b-b.h*.2);const hz=$$('.zc',h).map(e=>{const q=box(e);return[e,q.l+q.w*.5]});const t0=performance.now(),d=Math.min(420,150+b.w*.45);while(run===RUN){const k=Math.min(1,(performance.now()-t0)/d);h.style.setProperty('--s',k);for(const q of hz)if(q[1]<b.l+b.w*k+2)q[0].classList.add('dk');c.at(b.l+b.w*k,b.b-b.h*.2);if(k>=1)break;await sleep(14)}return c}
@@ -78,13 +78,13 @@ async function tour(run){const ok=()=>run===RUN&&!user;if(!ok())return;const c=O
  if(await click(0)){await sleep(2500);for(let i=1;i<4&&ok();i++){scene(i,1);setHead(i*.25+.03);play=null;await sleep(620);if(!ok()||!await click(i))break;await sleep(i===2?2700:2300)}}
  SET.forEach(s=>s.card.classList.remove('h'));if(run!==RUN)return;c.bye();
  /* 다 되면 처음부터 이어서 재생 */
- let i=0,n=0;while(run===RUN){while(run===RUN&&performance.now()-started<3400)await sleep(120);if(run!==RUN)break;if(user){await sleep(1600);if(performance.now()-started<5000)continue;user=0}const list=SET.map((_,j)=>j).filter(j=>done.has(j));if(!list.length){await sleep(300);continue}if(n++>=list.length){if(inV)return again(run);n--;await sleep(300);continue}i=list[(list.indexOf(now)+1)%list.length];scene(i,0);anim(i);started=performance.now()}}
+ let i=0,n=0;while(run===RUN){while(run===RUN&&performance.now()-started<3400)await sleep(120);if(run!==RUN)break;if(user){await sleep(1600);if(performance.now()-started<5000)continue;user=0}const list=SET.map((_,j)=>j).filter(j=>done.has(j));if(!list.length){await sleep(300);continue}i=list[(list.indexOf(now)+1)%list.length];scene(i,0);anim(i);started=performance.now()}}
 (function ph2(){if(!manual&&done.size){const k=Math.min(.97,(performance.now()-started)/3400);if(started)setHead(now*.25+.25*k)}requestAnimationFrame(ph2)})();
 
 /* ── 아래로 내리면: 커서들이 글을 나눠 써요 ── */
 let inV=0;new IntersectionObserver(e=>{inV=e[0].isIntersecting;D.classList.toggle('oz-hero',inV)}).observe($('#oz-ed'));
 let no=0;const name=()=>{const k=no++%9;return k<6?'자막 '+String(100+no*7%545).padStart(3,'0'):k<8?'모션 '+String(10+no*5%127).padStart(3,'0'):'효과음 '+String(10+no*3%149).padStart(3,'0')};
-const ioB=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;const t=e.target;ioB.unobserve(t);const hh=t.closest('.hl');if(RM||MO()&&e.boundingClientRect.bottom<innerHeight*.2){show(t);t.closest('.ab-f>span')?.classList.add('dn');if(hh){hh.style.setProperty('--s',1);$$('.zc',hh).forEach(c=>c.classList.add('dk'))}return}const ch=$$('.zc',t),big=t.closest('h2'),cp=t.closest('.ab-f>span');
+const ioB=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;const t=e.target;ioB.unobserve(t);const hh=t.closest('.hl');if(t.dataset.f)return;if(RM||e.boundingClientRect.bottom<innerHeight*(MO()?.2:.1)){t.dataset.f=1;show(t);t.closest('.ab-f>span')?.classList.add('dn');if(hh){hh.style.setProperty('--s',1);$$('.zc',hh).forEach(c=>c.classList.add('dk'))}return}const ch=$$('.zc',t),big=t.closest('h2'),cp=t.closest('.ab-f>span');
  if(cp&&MO()){/* 휴대폰: 커서 하나가 한 줄을 훑으며 씀 */const row=[...cp.parentNode.children].filter(x=>x.offsetTop===cp.offsetTop);if(row[0]!==cp)return;const c=cur(name());for(const x of row){const b=box(x);await c.to(b.l+b.w*.8,b.t+b.h*.7,x===cp?240:110);x.classList.add('dn');show(x)}c.bye();return}
  if(cp){await sleep([...cp.parentNode.children].indexOf(cp)*95);const c=cur(name()),b=box(cp);await c.to(b.l,b.t+b.h/2);cp.classList.add('dn');c.to(b.r,b.t+b.h/2,300);await sleep(150);for(const x of ch){x.classList.add('o');await sleep(34)}await sleep(R(60,260));c.bye();return}
  const q=segs(ch,big?(MO()?6:3):Math.max(6,Math.ceil(ch.length/(MO()?2:8))));const h=t.closest('.hl');const r=RUN;await Promise.all(q.map(async(s,i)=>{await sleep(MO()?i*50:i*55+R(0,160));const c=await typ(s,name(),MO()?(big?34:16):big?58:40,RUN,0,MO()?210:undefined);if(h&&i===q.length-1){(await wipe(h,0,RUN,c)).bye()}else{if(!MO()&&Math.random()<.4)await c.to(c.x+R(-60,80),c.y+R(-40,60));c.bye()}}));show(t);if(h)h.style.setProperty('--s',1)}),MO()?{rootMargin:'0px 0px -2% 0px',threshold:.05}:{rootMargin:'0px 0px -12% 0px',threshold:.2});
@@ -97,8 +97,9 @@ const fitL=()=>layer.style.height=document.body.scrollHeight+'px';new ResizeObse
 /* 첫 화면이 올라오면 시작 */
 arm();let booted=0;new IntersectionObserver((e,o)=>{if(e[0].isIntersecting&&!booted){booted=1;o.disconnect();$('.hero').classList.add('oz-in');boot()}},{rootMargin:'0px 0px -42% 0px'}).observe($('.hero'));
 
-window.__oz={Cur,cur,box,ripple,sleep,R,pick,MO,RM};
-/* 화면 밖으로 나갔다 돌아오면 커서 장면을 처음부터 다시 */
-if(!RM&&!MO()){let out=0;new IntersectionObserver(e=>{if(!e[0].isIntersecting)out=booted;else if(out){out=0;boot()}},{rootMargin:'0px 0px -42% 0px'}).observe($('#oz-ed'));
- ['os-about','p2','oz-gen','osx-3d','os-more','os-start'].forEach(id=>{const s=document.getElementById(id);if(!s)return;let seen=0;new IntersectionObserver(e=>{if(e[0].isIntersecting)seen=1;else if(seen){seen=0;arm(s)}}).observe(s)})}
+window.__oz={Cur,cur,box,ripple,sleep,R,pick,MO,RM};addEventListener('load',()=>D.classList.add('oz-rdy'));
+/* 한 번 만든 장면은 그대로 둠: 다시 올라와도 지우고 새로 만들지 않음 */
+/* 빨리 내려서 건너뛴 글자는 바로 다 쓴 상태로 (올라왔을 때 갑자기 써지지 않게) */
+const full=t=>{if(t.dataset.f)return;t.dataset.f=1;ioB.unobserve(t);show(t);const p=t.closest('.ab-f>span');p&&p.classList.add('dn');const h=t.closest('.hl');if(h){h.style.setProperty('--s',1);$$('.zc',h).forEach(c=>c.classList.add('dk'))}};
+const SC=[];window.__oz.SC=SC;let sw=0;const pass=()=>{sw=0;$$('#os-landing .ty:not([data-f])').forEach(t=>{if(!t.closest('.hero')&&t.getBoundingClientRect().bottom<innerHeight*.06)full(t)});SC.forEach(f=>f())};addEventListener('scroll',()=>{if(!sw)sw=setTimeout(pass,120)},{passive:true});
 })();

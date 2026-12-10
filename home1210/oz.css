@@ -107,3 +107,6 @@ html.oz-hero #os-top{opacity:0!important;pointer-events:none!important}
 html.oz-js #os-landing *{will-change:auto!important}html.oz-js #os-landing #os-open *{backface-visibility:visible}
 #osx-3d .d3-pile canvas{-webkit-mask-image:none!important;mask-image:none!important}
 #os-landing .ob-b{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+
+/* 준비되기 전: 완성된 글자가 먼저 보였다가 사라지는 일 막기 */
+.oz-js #os-landing .ty:not(.tz){opacity:0}.oz-js:not(.oz-rdy) #os-landing :is(#oz-ed,#oz-num,#p2 .sticky,.gz-wall,#os-more .mo-band,#oz-fx,#os-start .pl2,#os-start .pln,#os-download){opacity:0}
