@@ -10,7 +10,7 @@ const mk=(T,l,o)=>{const c=cur(l,o);if(M){const to=c.to;c.to=(x,y,d)=>to(x,y,(d|
 const tw=(T,d,f)=>new Promise(ok=>{d*=KF;const t0=performance.now();const s=n=>{if(T.x)return ok();const k=Math.max(0,Math.min(1,(n-t0)/d));f(k);k<1?requestAnimationFrame(s):ok()};requestAnimationFrame(s)});
 /* 모서리를 잡고 끌어서 상자를 폄 (mode x: 옆으로만) */
 async function drag(T,el,c,{d=460,x=0,r=16,go=0}={}){let b=box(el);await c.to(b.l,x?b.t+b.h*.62:b.t,go||undefined);if(T.x)return;b=box(el);el.classList.add('oz1');await tw(T,d,k=>{const e=io(k);el.style.clipPath=`inset(0 ${(1-e)*100}% ${x?0:(1-e)*100}% 0 round ${r}px)`;c.at(b.l+b.w*e,x?b.t+b.h*.62:b.t+b.h*e)});if(!T.x)el.style.clipPath=''}
-const pop=(e,d=260)=>{e.classList.add('oz1');e.animate([{transform:'scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:d,easing:'cubic-bezier(.3,1.6,.5,1)'})};
+const pop=(e,d=380)=>{e.classList.add('oz1');e.animate([{transform:'translateY(5px)',opacity:0},{transform:'none',opacity:1}],{duration:d,easing:'cubic-bezier(.2,.7,.3,1)'})};
 const press=(c)=>{ripple(c.x,c.y);c.e.firstChild.animate([{scale:1},{scale:.8},{scale:1}],{duration:190})};
 /* 보이면 만들기 시작. 한 번 만들면 그대로 둠. 만드는 중에 지나가면 바로 완성 */
 function scene(sec,at,build,clear){if(!sec)return;if(RM){$$('.mk',sec).concat(sec.matches('.mk')?[sec]:[]).forEach(e=>e.classList.add('oz1'));build.still&&build.still();return}
@@ -23,7 +23,7 @@ function scene(sec,at,build,clear){if(!sec)return;if(RM){$$('.mk',sec).concat(se
 const near=(T,el)=>new Promise(ok=>{const o=new IntersectionObserver(e=>{if(e[0].isIntersecting||e[0].boundingClientRect.bottom<0||T.x){o.disconnect();ok()}},{rootMargin:'0px 0px -3% 0px'});o.observe(el)});
 
 /* ── 프리셋 숫자: 커서가 숫자를 잡고 옆으로 끌면 올라감 (프리미어에서 값 바꾸듯이) ── */
-{const n=$('#oz-num'),w=n&&n.parentNode;if(n){const V=+((window.OS_STATS||{}).total||n.textContent);const b=async T=>{n.textContent='0';w.style.opacity=1;const c=mk(T,'프리셋 수');let q=box(w);const x0=q.l+q.w/2-70,y=q.t+q.h*.7;await c.to(x0,y);await tw(T,1150,k=>{const e=1-Math.pow(1-k,3);n.textContent=Math.round(V*e);c.at(x0+e*260,y)});await sleep(160);c.bye()};b.still=()=>{n.textContent=V;w.style.opacity=1};if(!RM)w.style.opacity=0;scene(w,w,b,()=>{w.style.opacity=0});const k=$('#os-about .ab-c');if(k){k.classList.remove('rv');k.classList.add('mk');scene(k,k,async T=>{await sleep(420);const c=mk(T,'설명');await drag(T,k,c,{d:420,x:1,r:0});c.bye()})}}}
+{const n=$('#oz-num'),w=n&&n.parentNode;if(n){const V=+((window.OS_STATS||{}).total||n.textContent);const b=async T=>{n.style.cssText+=';display:inline-block;text-align:right;font-variant-numeric:tabular-nums';n.textContent=V;n.style.minWidth=n.offsetWidth+'px';n.textContent='0';w.style.transition='opacity .5s';let lt=0;const c=mk(T,'프리셋 수');let q=box(w);const x0=q.l+q.w/2-70,y=q.t+q.h*.7;await c.to(x0,y);if(T.x)return;w.style.opacity=1;await tw(T,1150,k=>{const e=1-Math.pow(1-k,3);const t=performance.now();if(k===1||t-lt>64){lt=t;n.textContent=Math.round(V*e)}c.at(x0+e*260,y)});n.style.minWidth='';await sleep(160);c.bye()};b.still=()=>{n.textContent=V;n.style.minWidth='';w.style.opacity=1};if(!RM)w.style.opacity=0;scene(w,w,b,()=>{w.style.opacity=0});const k=$('#os-about .ab-c');if(k){k.classList.remove('rv');k.classList.add('mk');scene(k,k,async T=>{await sleep(420);const c=mk(T,'설명');await drag(T,k,c,{d:420,x:1,r:0});c.bye()})}}}
 
 /* ── 콤보: 커서 넷이 줄을 펴고, 효과를 고르고, 타이밍 막대를 그림 → 재생 한 번 ── */
 {const s=$('#p2');if(s){const row=$$('.stg',s),fr=$('#p2f'),tl=$('.tl',s),ph=$('.oz-ph2',s),h=$('h2',s),bar=i=>$('.tb[data-i="'+i+'"]',s),SEL=[3,3,2,0],K=['등장','유지','강조','퇴장'];

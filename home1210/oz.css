@@ -110,3 +110,10 @@ html.oz-js #os-landing *{will-change:auto!important}html.oz-js #os-landing #os-o
 
 /* 준비되기 전: 완성된 글자가 먼저 보였다가 사라지는 일 막기 */
 .oz-js #os-landing .ty:not(.tz){opacity:0}.oz-js:not(.oz-rdy) #os-landing :is(#oz-ed,#oz-num,#p2 .sticky,.gz-wall,#os-more .mo-band,#oz-fx,#os-start .pl2,#os-start .pln,#os-download){opacity:0}
+
+/* 반짝임 없애기(2026-12-10): 글자는 스르륵, 이름표는 어두운 바탕에 색 글씨, 키프레임 점은 부드럽게 */
+.oz-js #os-landing .ty .zc{transition:opacity .28s ease-out,color .22s}
+#oz-cur .cu:not(.os) span{background:#26272cf2;color:var(--c);box-shadow:inset 0 0 0 1px #ffffff14}
+#oz-cur .cu:not(.os) path{stroke-width:1}
+.oz-js .fx-l button{transition:color .2s,opacity .35s}
+#oz-ed .kf:not(.bye){animation:ozkf .3s ease-out both}@keyframes ozkf{0%{opacity:0}}
