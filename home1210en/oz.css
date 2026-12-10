@@ -124,6 +124,19 @@ html.oz-js #os-landing *{will-change:auto!important}html.oz-js #os-landing #os-o
 @container (max-width:435px){#os-landing #p2 .stg{gap:8px 12px}#os-landing #p2 .stg b{flex:1}#os-landing #p2 .chs{flex:0 0 100%;margin-left:0}#os-landing #p2 .chs span{font-size:11px;padding:4px 8px}}
 @container (max-width:340px){#os-landing #p2 .stg{padding-left:14px;padding-right:14px}#os-landing #p2 .chs{gap:4px}#os-landing #p2 .chs span{font-size:10px;padding:4px 6px}}}
 
+/* 2026-12-10 점검에서 찾은 것 */
+/* 카드 이름이 잘리던 것: PC 중간 폭에서는 이름을 윗줄에 다 보이게 */
+@media(min-width:761px) and (max-width:1700px){#oz-cards .zn{flex-direction:column;align-items:stretch;gap:4px;padding:5px 2px 1px}#oz-cards .zn span{text-align:center;overflow:visible}#oz-cards .zn b{text-align:center}}
+/* 작은 휴대폰에서 큰 숫자가 화면 밖으로 나가던 것 */
+@media(max-width:400px){#os-landing #os-about .ab-t b{font-size:29vw!important}}
+/* 3D 제목과 아랫글 사이 */
+#os-landing #osx-3d .osx-h p{margin-top:10px!important}
+/* 휴대폰 콤보: 글꼴이 달라도 칸이 화면보다 넓어지지 않게 */
+@media(max-width:700px){#os-landing #p2 .sticky>div:first-child{align-self:stretch!important;width:100%!important;min-width:0;max-width:100%}#os-landing #p2 .stage{container-type:inline-size}#os-landing #p2 .stg{min-width:0;box-sizing:border-box}
+@container (max-width:400px){#os-landing #p2 .stg{gap:8px;padding-left:10px!important;padding-right:10px!important}#os-landing #p2 .chs{gap:3px}#os-landing #p2 .chs span{font-size:10px!important;padding:3px 6px!important}}}
+@media(max-width:700px){@container (max-width:400px){#os-landing #p2 .stg:is(:nth-child(2),:nth-child(4)) .chs span:nth-child(2){display:none}}
+@container (max-width:300px){#os-landing #p2 .chs{gap:2px}#os-landing #p2 .chs span{padding:3px 5px!important}}}
+
 /* 영어판: 카드 이름이 잘리지 않게 */
 #oz-cards .zn{font-size:10.5px;letter-spacing:-.02em;gap:3px}#oz-cards .zn b{font-size:10px;padding:3px 7px;letter-spacing:0}
 @media(max-width:600px){#os-landing #os-about h2>.ty:last-child{display:block}}
