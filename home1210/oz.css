@@ -117,3 +117,9 @@ html.oz-js #os-landing *{will-change:auto!important}html.oz-js #os-landing #os-o
 #oz-cur .cu:not(.os) path{stroke-width:1}
 .oz-js .fx-l button{transition:color .2s,opacity .35s}
 #oz-ed .kf:not(.bye){animation:ozkf .3s ease-out both}@keyframes ozkf{0%{opacity:0}}
+
+/* 콤보 네 칸: 칸 폭에 따라 네 줄이 늘 같은 모양(한 줄, 좁으면 모두 이름 아래 한 줄). 낱말 하나만 아랫줄로 밀리지 않게 */
+@media(min-width:701px){#os-landing #p2 .stage{container-type:inline-size}#os-landing #p2 .chs{flex-wrap:nowrap}#os-landing #p2 .chs span{white-space:nowrap}
+@container (max-width:485px){#os-landing #p2 .chs{gap:5px}#os-landing #p2 .chs span{font-size:11px;padding:4px 9px}}
+@container (max-width:435px){#os-landing #p2 .stg{gap:8px 12px}#os-landing #p2 .stg b{flex:1}#os-landing #p2 .chs{flex:0 0 100%;margin-left:0}#os-landing #p2 .chs span{font-size:11px;padding:4px 8px}}
+@container (max-width:340px){#os-landing #p2 .stg{padding-left:14px;padding-right:14px}#os-landing #p2 .chs{gap:4px}#os-landing #p2 .chs span{font-size:10px;padding:4px 6px}}}
