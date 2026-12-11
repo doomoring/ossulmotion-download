@@ -136,3 +136,5 @@ html.oz-js #os-landing *{will-change:auto!important}html.oz-js #os-landing #os-o
 @container (max-width:400px){#os-landing #p2 .stg{gap:8px;padding-left:10px!important;padding-right:10px!important}#os-landing #p2 .chs{gap:3px}#os-landing #p2 .chs span{font-size:10px!important;padding:3px 6px!important}}}
 @media(max-width:700px){@container (max-width:400px){#os-landing #p2 .stg:is(:nth-child(2),:nth-child(4)) .chs span:nth-child(2){display:none}}
 @container (max-width:300px){#os-landing #p2 .chs{gap:2px}#os-landing #p2 .chs span{padding:3px 5px!important}}}
+/* 새 디자인 카드 그림: 자막이 칸 안에 다 보이게 */#os-landing #oz-cards .zcd:nth-child(1) .zt img{transform:translateY(-14%) scale(1.85)}#os-landing #oz-cards .zcd:nth-child(2) .zt img{transform:scale(1.5)}#os-landing #oz-cards .zcd:nth-child(3) .zt img{transform:translateX(44%) scale(2)}#os-landing #oz-cards .zcd:nth-child(4) .zt img{transform:translateX(20%) translateY(-4%) scale(1.4)}
+/* 개수를 뺐으니 설명 두 줄은 가운데로 */#os-landing .fx-i span{text-align:center}
