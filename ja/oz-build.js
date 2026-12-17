@@ -6,7 +6,7 @@ const A=(document.currentScript.src||'').replace(/[^/]*$/,'')+'a/',{cur,box,ripp
 const io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 
 const mk=(T,l,o)=>{const c=cur(l,o);if(M){const to=c.to;c.to=(x,y,d)=>to(x,y,(d||Math.min(620,170+Math.hypot(x-c.x,y-c.y)*.62))*KF)}T.c.push(c);if(T.x){c.e.style.display='none';c.bye()}return c};
-const tw=(T,d,f)=>new Promise(ok=>{d*=KF;const t0=performance.now();const s=n=>{if(T.x)return ok();const k=Math.max(0,Math.min(1,(n-t0)/d));f(k);k<1?requestAnimationFrame(s):ok()};requestAnimationFrame(s)});
+const tw=(T,d,f)=>new Promise(ok=>{d*=KF;const t0=performance.now();if(T.x)return ok();f(0);/* 첫 모습을 바로 그려 둠: 안 그러면 다 된 모습이 한 장 비쳤다 사라짐 */const s=n=>{if(T.x)return ok();const k=Math.max(0,Math.min(1,(n-t0)/d));f(k);k<1?requestAnimationFrame(s):ok()};requestAnimationFrame(s)});
 
 async function drag(T,el,c,{d=460,x=0,r=16,go=0}={}){let b=box(el);await c.to(b.l,x?b.t+b.h*.62:b.t,go||undefined);if(T.x)return;b=box(el);el.classList.add('oz1');await tw(T,d,k=>{const e=io(k);el.style.clipPath=`inset(0 ${(1-e)*100}% ${x?0:(1-e)*100}% 0 round ${r}px)`;c.at(b.l+b.w*e,x?b.t+b.h*.62:b.t+b.h*e)});if(!T.x)el.style.clipPath=''}
 const pop=(e,d=380)=>{e.classList.add('oz1');e.animate([{transform:'translateY(5px)',opacity:0},{transform:'none',opacity:1}],{duration:d,easing:'cubic-bezier(.2,.7,.3,1)'})};
