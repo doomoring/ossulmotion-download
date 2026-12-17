@@ -9,7 +9,7 @@ const mk=(T,l,o)=>{const c=cur(l,o);if(M){const to=c.to;c.to=(x,y,d)=>to(x,y,(d|
 const tw=(T,d,f)=>new Promise(ok=>{d*=KF;const t0=performance.now();if(T.x)return ok();f(0);/* 첫 모습을 바로 그려 둠: 안 그러면 다 된 모습이 한 장 비쳤다 사라짐 */const s=n=>{if(T.x)return ok();const k=Math.max(0,Math.min(1,(n-t0)/d));f(k);k<1?requestAnimationFrame(s):ok()};requestAnimationFrame(s)});
 
 async function drag(T,el,c,{d=460,x=0,r=16,go=0}={}){let b=box(el);await c.to(b.l,x?b.t+b.h*.62:b.t,go||undefined);if(T.x)return;b=box(el);el.classList.add('oz1');await tw(T,d,k=>{const e=io(k);el.style.clipPath=`inset(0 ${(1-e)*100}% ${x?0:(1-e)*100}% 0 round ${r}px)`;c.at(b.l+b.w*e,x?b.t+b.h*.62:b.t+b.h*e)});if(!T.x)el.style.clipPath=''}
-const pop=(e,d=380)=>{e.classList.add('oz1');e.animate([{transform:'translateY(5px)',opacity:0},{transform:'none',opacity:1}],{duration:d,easing:'cubic-bezier(.2,.7,.3,1)'})};
+const pop=(e,d=380)=>{e.classList.add('oz1');e.animate([{transform:'translateY(5px)',opacity:0},{transform:'none',opacity:1}],{duration:d,fill:'backwards',easing:'cubic-bezier(.2,.7,.3,1)'})};
 const press=(c)=>{ripple(c.x,c.y);c.e.firstChild.animate([{scale:1},{scale:.8},{scale:1}],{duration:190})};
 
 function scene(sec,at,build,clear){if(!sec)return;if(RM){$$('.mk',sec).concat(sec.matches('.mk')?[sec]:[]).forEach(e=>e.classList.add('oz1'));build.still&&build.still();return}
@@ -45,7 +45,7 @@ const near=(T,el)=>new Promise(ok=>{const o=new IntersectionObserver(e=>{if(e[0]
  w.innerHTML=G.map((g,i)=>`<button type="button" class="gz-c gz${i}" aria-label="${g[1]}を大きく見る"><span class="gz-f mk"><img class="mk" src="${A}${GP.replace('p','b')}/${g[0]}.webp" alt="">${g[2].map((p,j)=>`<i class="mk" style="left:${p[0]}%;top:${p[1]}%;width:${p[2]}%;height:${p[3]}%;background-image:url(${A}${GP}/${g[0]}_${p[4]??j}.webp)"></i>`).join('')}</span><b class="mk">${g[1]}</b></button>`).join('');
  const C=$$('.gz-c',w);let done=0;
  const build=async T=>{done=0;await Promise.all(C.map(async(t,i)=>{if(M)await near(T,t);else await sleep([0,90,200,310,160,420,520,60,380,260][i]);if(T.x)return;const f=$('.gz-f',t),im=$('img',f),c=mk(T,G[i][1]);
-   await drag(T,f,c,{d:i===0||i===7?560:420,r:10});if(T.x)return;const b=box(f);im.classList.add('oz1');im.animate([{opacity:0,transform:'scale(1.18)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.16,1,.3,1)'});await sleep(R(110,200));
+   await drag(T,f,c,{d:i===0||i===7?560:420,r:10});if(T.x)return;const b=box(f);im.classList.add('oz1');im.animate([{opacity:0,transform:'scale(1.18)'},{opacity:1,transform:'none'}],{duration:420,fill:'backwards',easing:'cubic-bezier(.16,1,.3,1)'});await sleep(R(110,200));
    for(const p of $$('i',f)){if(T.x)return;const q=box(p),y=q.t+q.h*(q.h>b.h*.7?.5:.78);await c.to(q.l+2,y,R(190,270));if(T.x)return;p.classList.add('oz1');await tw(T,170+q.w*.7,k=>{const e=io(k);p.style.clipPath=`inset(-10% ${(1-e)*100}% -10% 0)`;c.at(q.l+q.w*e,y)});if(!T.x)p.style.clipPath='';await sleep(40)}
    if(T.x)return;$('b',t).classList.add('oz1');await sleep(R(60,240));c.bye()}));if(!T.x)done=1};
  build.still=()=>{done=1};scene(s,w,build,()=>{done=0});
