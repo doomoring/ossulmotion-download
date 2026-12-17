@@ -1,0 +1,28 @@
+/* 일본어 페이지 바탕 (카페24 기본 모양 대신) */
+html{-webkit-text-size-adjust:100%;background:#17181B}
+body,h1,h2,h3,h4,p,ul,ol,li,figure,dl,dd{margin:0;padding:0}
+body{background:#17181B;color:#F5F5F7;font-family:'Pretendard JP Variable','Pretendard JP','Noto Sans JP','Hiragino Sans','Yu Gothic UI','Meiryo',sans-serif;font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input{font-family:inherit}ul,ol{list-style:none}a{color:inherit;text-decoration:none}img{border:0;vertical-align:middle}img,video{max-width:100%}em,i{font-style:normal}
+#jh{position:sticky;top:0;z-index:9000;height:68px;background:rgba(23,24,27,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
+#jh .w{max-width:1280px;height:100%;margin:0 auto;padding:0 40px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;position:relative}
+#header .xans-layout-logotop img{height:24px;width:auto;display:block}
+#jh nav{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:40px}
+#jh nav a{font-size:15px;font-weight:500;color:#C7C7CC}#jh nav a:hover{color:#2FD36B}
+#jh .r{display:flex;align-items:center;gap:20px}#jh .lg{font-size:13px;color:#A1A1A6}#jh .lg:hover{color:#F5F5F7}
+#jh .jgo{display:inline-flex;align-items:center;height:38px;padding:0 18px;border-radius:999px;background:#2FD36B;color:#03140A;font-size:14px;font-weight:700;white-space:nowrap}#jh a.jgo,#jh a.jgo:hover{color:#03140A!important}#jh .jgo:hover{background:#45E07D}
+#jf{border-top:1px solid rgba(255,255,255,.06);padding:56px 40px 64px;color:#8E8E93;font-size:13px;line-height:1.8}
+#jf .w{max-width:1200px;margin:0 auto}#jf .l{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:24px}#jf .l a{color:#C7C7CC}#jf .l a:hover{color:#2FD36B}#jf img{height:20px;display:block;margin-bottom:22px}
+#jf .c{margin-top:20px;color:#8E8E93}
+@media(max-width:900px){#jh .w{padding:0 20px}#jh nav{position:static;transform:none;gap:18px;margin-left:auto;margin-right:16px}#jh nav a:nth-child(n+3){display:none}#jh .lg{display:none}}
+@media(max-width:700px){#jh{height:56px}#header .xans-layout-logotop img{height:19px}#jh nav{display:none}#jf{padding:40px 20px 56px}}
+/* 약관 */
+.lw{max-width:860px;margin:0 auto;padding:72px 24px 120px;box-sizing:border-box;word-break:normal;line-break:strict}
+.lw h1{font-size:34px;line-height:1.35;font-weight:700;letter-spacing:-.01em;margin-bottom:12px}.lw .d{color:#8E8E93;margin-bottom:40px}.lw h2{font-size:18px;font-weight:700;margin:40px 0 10px}.lw p,.lw li{font-size:15px;line-height:1.9;color:#D2D2D7}.lw ul{list-style:disc;padding-left:1.3em}.lw a{color:#2FD36B}
+.lw table{width:100%;border-collapse:collapse}.lw th,.lw td{border-top:1px solid #2E2F35;padding:18px 0;text-align:left;vertical-align:top;font-size:15px;line-height:1.85}.lw tr:last-child>*{border-bottom:1px solid #2E2F35}.lw th{width:220px;padding-right:20px;font-weight:600;color:#F5F5F7}.lw td{color:#D2D2D7}
+@media(max-width:700px){.lw{padding:44px 20px 80px}.lw h1{font-size:25px}.lw th,.lw td{display:block;width:auto;padding:16px 0 0}.lw td{border-top:0;padding:4px 0 16px}}
+
+
+#jf .lgs{display:flex;align-items:center;gap:14px;margin:0 0 20px;font-size:14px;color:#8E8E93}#jf .lgs b{color:#F5F5F7;font-weight:600}#jf .lgs a{color:#A1A1A6;padding:6px 0}#jf .lgs a:hover{color:#2FD36B}
+.pg h1,.pg h2,.pg h3,.pg .lead,.pg .hero p,.pg summary{word-break:auto-phrase}
+.pg #os-trial .eb{letter-spacing:.02em}
+@media(max-width:700px){.pg #os-trial .hero h1{font-size:min(34px,8.3vw)}.pg #os-trial .inc b{font-size:20px;white-space:nowrap}.pg #os-trial .inc b+span{display:block}.pg #os-trial .dl+.meta+.sec,.pg #os-pc~.sec{margin-top:72px}.pg #os-upd h1{font-size:27px}}
