@@ -35,6 +35,16 @@ const put=(t,keep)=>{const nr=true,own=now>=0&&t===F[now][0];if(nr&&!own&&t.leng
 function clean(){RUN++;TM.forEach(clearTimeout);TM=[];AN.forEach(x=>x.cancel());AN=[];V.textContent='';W.className='fx-w';W.style.cssText='';W.textContent=''}
 const COMBO=F.length-1;
 function run(i){clean();now=i;S.classList.toggle('cl',[0,3,4].includes(i));const c=put(F[i][0]);if(RM)return;F[i][4](c,put);if(i===COMBO)later(3300,()=>{clean();now=i;put(F[i][0]).forEach(()=>0);a(W,[{opacity:0},{opacity:1}],{duration:500,easing:'ease-out'})})}
+{/* 맨 위 실제 패널 화면: 고른 것 하나만 받아서 틀고, 화면 밖이면 멈춤 */
+const pv=$('.pv'),pb=[...sec.querySelectorAll('.pt button')],pc=$('.pc');if(pv){const mq=matchMedia('(max-width:899px)');let vis=0,cur=null,no=0;
+const go=b=>{const n=b.dataset.n,u=pv.dataset.u.replace('@',n).replace('#',mq.matches?'m':'p'),id=++no;pb.forEach(x=>x.setAttribute('aria-selected',x===b));pc.textContent=b.dataset.c;
+const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.poster=u+'.jpg';v.src=u+'.mp4';v.controls=RM;v.setAttribute('aria-label',b.textContent+': '+b.dataset.c);pv.append(v);
+const old=cur;let shown=0;const on=()=>{if(shown||id!==no)return;shown=1;v.classList.add('on');cur=v;setTimeout(()=>[...pv.children].forEach(e=>{if(e!==cur){e.pause();e.remove()}}),320)};
+v.addEventListener('loadeddata',on);const im=new Image;im.onload=()=>setTimeout(on,60);im.src=u+'.jpg';
+v.addEventListener('ended',()=>{if(id!==no)return;setTimeout(()=>{if(id!==no)return;v.currentTime=0;if(vis)v.play().catch(()=>0)},900)});if(vis&&!RM)v.play().catch(()=>0);v.id_=id};
+pb.forEach(b=>b.addEventListener('click',()=>{go(b);const t=b.parentElement;if(mq.matches)t.scrollTo({left:b.offsetLeft-t.offsetLeft-(t.clientWidth-b.offsetWidth)/2,behavior:'smooth'})}));
+new IntersectionObserver(e=>{vis=e[0].isIntersecting;const v=pv.lastElementChild;if(vis&&!v)go(pb[0]);else if(v&&!RM)vis?v.play().catch(()=>0):v.pause()},{threshold:.25}).observe(pv);
+mq.addEventListener('change',()=>go(pb.find(b=>b.getAttribute('aria-selected')==='true')||pb[0]))}}
 let sw=0;function show(i){if(i===now&&!sw)return;const id=++sw,o=[W,V];if(now<0||RM){sw=0;run(i);return}now=i;const an=o.map(e=>e.animate([{opacity:1},{opacity:0}],{duration:180,fill:'forwards',easing:'ease-out'}));setTimeout(()=>{an.forEach(x=>x.cancel());if(id!==sw)return;sw=0;run(i)},190)}
 const it=[...sec.querySelectorAll('[data-fx]')];let cur=-1,tk=0;
 function pick(){tk=0;const m=innerWidth<900,y=m?S.getBoundingClientRect().bottom+(innerHeight-S.getBoundingClientRect().bottom)*.45:innerHeight*.52;let k=0;it.forEach((e,j)=>{if(e.getBoundingClientRect().top<=y)k=j});if(k===cur)return;cur=k;it.forEach((e,j)=>e.classList.toggle('on',j===k));if(seen)show(+it[k].dataset.fx)}
