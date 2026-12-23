@@ -41,7 +41,7 @@ const ep=$('.ep');if(ep)new IntersectionObserver(es=>{const on=es[0].isIntersect
 const pv=$('.pv'),pb=[...sec.querySelectorAll('.pt button')],pc=$('.pc');if(pv){const mq=matchMedia('(max-width:899px)');let vis=0,cur=null,no=0;
 const go=b=>{const n=b.dataset.n,u=pv.dataset.u.replace('_N_',n).replace('_K_',mq.matches?'m':'p'),id=++no;pb.forEach(x=>x.setAttribute('aria-selected',x===b));pc.textContent=b.dataset.c;
 const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.poster=u+'.jpg';v.src=u+'.mp4';v.controls=RM;v.setAttribute('aria-label',b.textContent+': '+b.dataset.c);pv.append(v);
-const old=cur;let shown=0;const on=()=>{if(shown||id!==no)return;shown=1;v.classList.add('on');cur=v;setTimeout(()=>[...pv.children].forEach(e=>{if(e!==cur){e.pause();e.remove()}}),320)};
+const old=cur;let shown=0;const on=()=>{if(shown||id!==no)return;shown=1;v.classList.add('on');cur=v;setTimeout(()=>{if(v.parentNode===pv)while(pv.firstElementChild!==v){pv.firstElementChild.pause();pv.firstElementChild.remove()}},320)};
 v.addEventListener('loadeddata',on);const im=new Image;im.onload=()=>setTimeout(on,60);im.src=u+'.jpg';
 v.addEventListener('ended',()=>{if(id!==no)return;setTimeout(()=>{if(id!==no)return;v.currentTime=0;if(vis)v.play().catch(()=>0)},900)});if(vis&&!RM)v.play().catch(()=>0);v.id_=id};
 pb.forEach(b=>b.addEventListener('click',()=>{go(b);const t=b.parentElement;if(mq.matches)t.scrollTo({left:b.offsetLeft-t.offsetLeft-(t.clientWidth-b.offsetWidth)/2,behavior:'smooth'})}));
