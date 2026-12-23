@@ -35,6 +35,8 @@ const put=(t,keep)=>{const nr=true,own=now>=0&&t===F[now][0];if(nr&&!own&&t.leng
 function clean(){RUN++;TM.forEach(clearTimeout);TM=[];AN.forEach(x=>x.cancel());AN=[];V.textContent='';W.className='fx-w';W.style.cssText='';W.textContent=''}
 const COMBO=F.length-1;
 function run(i){clean();now=i;S.classList.toggle('cl',[0,3,4].includes(i));const c=put(F[i][0]);if(RM)return;F[i][4](c,put);if(i===COMBO)later(3300,()=>{clean();now=i;put(F[i][0]).forEach(()=>0);a(W,[{opacity:0},{opacity:1}],{duration:500,easing:'ease-out'})})}
+{/* 마지막 칸 패널 화면: 보일 때만 받아서 틀기 */
+const ep=$('.ep');if(ep)new IntersectionObserver(es=>{const on=es[0].isIntersecting;[...ep.children].forEach(d=>{if(getComputedStyle(d).display==='none')return;let v=d.firstElementChild;if(!v){if(!on)return;const u=ep.dataset.u.replace('_N_',d.dataset.n);v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.tabIndex=-1;v.poster=u+'.jpg';v.src=u+'.mp4';d.append(v)}if(!RM)on?v.play().catch(()=>0):v.pause()})},{rootMargin:'300px 0px'}).observe(ep)}
 {/* 맨 위 실제 패널 화면: 고른 것 하나만 받아서 틀고, 화면 밖이면 멈춤 */
 const pv=$('.pv'),pb=[...sec.querySelectorAll('.pt button')],pc=$('.pc');if(pv){const mq=matchMedia('(max-width:899px)');let vis=0,cur=null,no=0;
 const go=b=>{const n=b.dataset.n,u=pv.dataset.u.replace('_N_',n).replace('_K_',mq.matches?'m':'p'),id=++no;pb.forEach(x=>x.setAttribute('aria-selected',x===b));pc.textContent=b.dataset.c;
