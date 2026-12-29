@@ -8,10 +8,10 @@ const MODES=[['기본'],['사진 폭풍']];
 const FONTS=[['포스터','400 {s}px Anton,"Black Han Sans",sans-serif',0],['고딕','700 {s}px Pretendard,sans-serif',-.02],['명조','800 {s}px "Nanum Myeongjo",serif',-.02],['손글씨','400 {s}px "Nanum Pen Script",cursive',0]];
 const RATIOS=[['원본',0],['9:16',9/16],['16:9',16/9],['1:1',1],['4:5',.8],['3:4',.75],['4:3',4/3],['21:9',21/9]];
 const SHAPES=[['가로',1.5],['원본 그대로',0],['정사각',1],['세로',.75]];
-const RNG=[['start','시작 지점',0,1,.1,0,v=>v.toFixed(1)+'초'],['len','영상 길이',4,30,.5,10,v=>v.toFixed(1)+'초'],['speed','속도',.5,2,.05,1,v=>v.toFixed(2)+'배'],['roll','숫자 속도',1,6,.1,1,()=>rollSec()],['size','사진 크기',.6,1.8,.05,1,v=>Math.round(v*100)+'%'],['dim','배경 어둡기',0,.9,.05,.55,v=>Math.round(v*100)+'%'],['tsize','글자 크기',.5,3,.05,1,v=>Math.round(v*100)+'%']];
-const O={mode:0,from:'2026',to:'2027',sub:'HAPPY NEW YEAR',subOn:true,days:true,way:0,font:0,ratio:0,shape:1,start:0,len:13.3,speed:1,roll:1,size:1,dim:0,tsize:1,flash:false,snd:true,rich:0,cx:.5,cy:.473,seed:0};
+const RNG=[['start','시작 지점',0,1,.1,0,v=>v.toFixed(1)+'초'],['len','영상 길이',4,30,.5,10,v=>v.toFixed(1)+'초'],['speed','속도',.5,2,.05,1,v=>v.toFixed(2)+'배'],['roll','숫자 속도',1,6,.1,1,()=>rollSec()],['size','사진 크기',.6,1.8,.05,1,v=>Math.round(v*100)+'%'],['hole','가운데 비우기',0,1.6,.05,1,v=>v?Math.round(v*100)+'%':'글자만'],['dim','배경 어둡기',0,.9,.05,.55,v=>Math.round(v*100)+'%'],['tsize','글자 크기',.5,3,.05,1,v=>Math.round(v*100)+'%']];
+const O={mode:0,from:'2026',to:'2027',sub:'HAPPY NEW YEAR',subOn:true,days:true,way:0,font:0,ratio:0,shape:1,start:0,len:13.3,speed:1,roll:1,size:1,hole:1,dim:0,tsize:1,flash:false,snd:true,rich:0,cx:.5,cy:.473,seed:1+Math.floor(Math.random()*9999)};
 const PRE=[{font:0,shape:1,dim:0,flash:false,cy:.473,cx:.5},{font:1,shape:0,dim:.55,flash:true,cy:.5,cx:.5}];
-try{const o=JSON.parse(localStorage.getItem('photofly2')||'{}');for(const k of['mode','from','to','sub','subOn','days','way','font','ratio','shape','speed','roll','size','dim','tsize','flash','snd','rich'])if(typeof o[k]===typeof O[k])O[k]=o[k]}catch{}
+try{const o=JSON.parse(localStorage.getItem('photofly2')||'{}');for(const k of['mode','from','to','sub','subOn','days','way','font','ratio','shape','speed','roll','size','hole','dim','tsize','flash','snd','rich'])if(typeof o[k]===typeof O[k])O[k]=o[k]}catch{}
 const keep=()=>{try{localStorage.setItem('photofly2',JSON.stringify(O))}catch{}};
 let main=null,tiles=[],plan=null,running=false,t0=performance.now(),busy=0,saver=null;
 const say=(()=>{let T;return s=>{clearTimeout(T);$('msg').textContent=s;if(/^미리보기를 끌면[^.]*\.$/.test(s))T=setTimeout(()=>$('msg').textContent='',6000)}})();
@@ -98,18 +98,22 @@ function textBox(g,W,H,t){if(intro)return[Math.min(W*.7,Math.sqrt(W*H)*.52)/2+W*
 const SLOT=[[-.9,.155,-.17],[-.5,.27,.075],[.62,-.27,.2],[.82,-.2,-.105],[1.45,.13,.2],[2.2,-.33,.0],[4.45,.09,.27],[4.65,.19,-.13],[4.9,.03,-.23],[7.3,-.24,.19],[7.55,.31,.07],[8.95,-.21,-.12],[9.3,.03,-.24],[9.85,.18,.24]];
 /* 디테일 살리기: 숫자가 먼저 자리 잡고, 그다음 사진이 차례로 터져 나와요 */
 const late=(ev,gap)=>{if(O.rich||intro)return;let k=.62;for(const e of ev)if(e.t<k){e.t=k;k+=gap}else break};
-/* 가운데 비우기: 가로는 폭 30%를 위아래로 길게, 세로·정사각은 숫자 둘레와 주인공 상체만큼. 사진은 바깥으로만 가까워져서 끝까지 안 들어와요 */
-const away=(ev,W,H)=>{const wide=W>H*1.1,bx=W*(wide?.15:.17),by=H*(wide?.3:.16);ev.forEach((e,i)=>{e.x*=1.15;e.y*=1.15;const ox=bx+e.w/2-Math.abs(e.x),oy=by+e.h/2-Math.abs(e.y);if(ox<=0||oy<=0)return;const v=Math.sin((i+1)*41.3)*9871.3,j=v-Math.floor(v);if(wide?e.y>0&&i%5===2:oy/H<ox/W)e.y+=(e.y<0?-1:1)*(oy+j*H*(wide?0:.05));else e.x+=(e.x<0?-1:1)*(ox+j*W*(wide?.09:.05))})};
-function buildA(W,H){if(!list().length)return{ev:[],L:9};const T=list(),n=T.length,D=total(),z=D/13.35,ev=[];let s=O.seed*7919+13;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;const N=Math.min(Math.max(Math.round(14*Math.max(.5,z)),tiles.length?n:0),Math.max(6,Math.round(D*2.6))),base=Math.sqrt(W*H)*.1875*O.size;
+/* 자리 뽑기: 가운데(O.hole)는 비우고, 그 바깥 아무 데나. 몇 군데를 뽑아 보고 방금 나온 사진들과 가장 덜 겹치는 데를 골라서, 불규칙하지만 뭉치지는 않아요 */
+const scatter=(ev,W,H,rnd,g,rx,ry)=>{const wide=W>H*1.1,k=O.hole,same=O.rich&&!O.mode;ev.forEach((e,i)=>{const tb=textBox(g,W,H,e.t),bx=Math.max(W*(wide?.15:.17)*k,tb[0]),by=Math.max(H*(wide?.3:.16)*k,tb[1]);
+ if(!same){const z=.74+.58*rnd();e.w*=z;e.h*=z}const hw=e.w/2,hh=e.h/2,X=Math.max(rx*W,bx+hw+W*.05),Y=Math.max(ry*H,wide?0:by+hh+H*.04),L=e.L||4.07/O.speed,near=ev.slice(Math.max(0,i-7),i).map(q=>{const a=(e.t-q.t)/(q.L||L);if(a>.85)return null;const z=1/(1-a);return[q.x*z,q.y*z,q.w*z/2,q.h*z/2]}).filter(Boolean);
+ const free=(x,y)=>Math.abs(x)>bx+hw||Math.abs(y)>by+hh;let best=null;
+ for(let n=0,c=0;n<200&&c<7;n++){let x=(rnd()*2-1)*X,y=(rnd()*2-1)*Y;if(same&&!c){x=e.x*1.15;y=e.y*1.15;if(!free(x,y))x=(x<0?-1:1)*(bx+hw+W*.01)}if(!free(x,y))continue;c++;let d=1e9;for(const q of near)d=Math.min(d,Math.max((Math.abs(x-q[0])-hw-q[2])/W,(Math.abs(y-q[1])-hh-q[3])/H));d=Math.min(d,.05)+rnd()*.03;if(!best||d>best[0])best=[d,x,y];if(same)break}
+ if(best){e.x=best[1];e.y=best[2]}else e.x=(e.x<0?-1:1)*(bx+hw)})};
+function buildA(g,W,H){if(!list().length)return{ev:[],L:9};const T=list(),n=T.length,D=total(),z=D/13.35,ev=[];let s=O.seed*7919+13;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;const N=Math.min(Math.max(Math.round(14*Math.max(.5,z)),tiles.length?n:0),Math.max(6,Math.round(D*2.6))),base=Math.sqrt(W*H)*.1875*O.size;
  let ord=T.map((_,i)=>i);if(O.seed)for(let k=n-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[ord[k],ord[j]]=[ord[j],ord[k]]}
  const last=Math.max(D-2.2,D*.65);for(let i=0;i<N;i++){const u=N===1?0:i*13/(N-1),a=Math.floor(u),A=SLOT[a],B=SLOT[Math.min(13,a+1)],q=SLOT[(i+(i>=14?Math.floor(i/14)*5:0))%14],t=(A[0]+(B[0]-A[0])*(u-a))/9.85*last,k=ord[i%n],c=crop(T[k]),w=base*Math.sqrt(c.a/1.5),j=i>=14?.07:0;
-  ev.push({t,k,x:(q[1]+(rnd()-.5)*j)*W,y:(q[2]+(rnd()-.5)*j)*H,w,h:w/c.a,L:(6.2+rnd()*2.6)/O.speed})}away(ev,W,H);late(ev,.13);return{ev,L:9}}
+  ev.push({t,k,x:(q[1]+(rnd()-.5)*j)*W,y:(q[2]+(rnd()-.5)*j)*H,w,h:w/c.a,L:(6.2+rnd()*2.6)/O.speed})}if(!O.rich)ev.forEach((e,i)=>{if(i)e.t=Math.max(ev[i-1].t+.1,e.t+(rnd()-.5)*last/N*1.5)});scatter(ev,W,H,rnd,g,.36,.3);late(ev,.13);return{ev,L:9}}
 
 /* 순서표: 언제, 어느 사진이, 가운데에서 얼마나 떨어져 나오나. 사진은 뒤에서 앞으로 일정하게 다가오는 원근(크기 = 1/(1-지난 시간/수명)) */
-function build(g,W,H){if(!list().length)return{ev:[],L:9};if(O.mode===0&&!intro)return buildA(W,H);
+function build(g,W,H){if(!list().length)return{ev:[],L:9};if(O.mode===0&&!intro)return buildA(g,W,H);
  const L=4.07/O.speed,T=list(),n=T.length,D=total(),on=clamp(n,5,20),step=L*.7/on,end=D>L*1.8?D-L*(intro?.9:.5):D*.6;let s=O.seed*7919+13;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
  const base=Math.sqrt(W*H)*.107*O.size,ev=[];let order=[],last=[],i=0;
- for(let t=-L*.92;t<end;t+=step*(.75+rnd()*.5),i++){
+ for(let t=-L*.92;t<end;t+=step*(intro?.75+rnd()*.5:.35+rnd()*1.3),i++){
   if(!order.length){order=T.map((_,k)=>k);for(let k=n-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[order[k],order[j]]=[order[j],order[k]]}
    const far=order.filter(k=>!last.includes(k));order=far.concat(order.filter(k=>last.includes(k)))}
   const k=order.shift();last.push(k);if(last.length>Math.floor(n/2))last.shift();
@@ -118,8 +122,8 @@ function build(g,W,H){if(!list().length)return{ev:[],L:9};if(O.mode===0&&!intro)
   const ox=bx+w/2-Math.abs(x),oy=by+h/2-Math.abs(y);   /* 글자와 겹치면 가까운 쪽으로 밀어내요. 커져도 그 방향으로만 멀어져서 글자를 안 가려요 */
   if(ox>0&&oy>0){if(ox/W<oy/H)x+=(x<0?-1:1)*ox;else y+=(y<0?-1:1)*oy}
   ev.push({t,k,x,y,w,h})}
- if(!intro)away(ev,W,H);late(ev,.085);return{ev,L}}
-function key(W,H){return[W,H,intro,O.mode,O.rich,O.from,O.to,O.sub,O.subOn,O.days,O.way,main?1:0,O.font,O.tsize,O.shape,O.speed,O.size,O.len,O.start,O.seed,tiles.length,main?.id].join('|')}
+ if(!intro)scatter(ev,W,H,rnd,g,.3,.27);late(ev,.085);return{ev,L}}
+function key(W,H){return[W,H,intro,O.mode,O.rich,O.from,O.to,O.sub,O.subOn,O.days,O.way,main?1:0,O.font,O.tsize,O.shape,O.speed,O.size,O.hole,O.len,O.start,O.seed,tiles.length,main?.id].join('|')}
 
 function paint(g,W,H,t,bg,P){
  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.imageSmoothingQuality='high';g.fillStyle='#17191a';g.fillRect(0,0,W,H);push=O.rich?1:1+.055*clamp(t/total(),0,1);if(bg)bg(g,W,H,t);
@@ -130,7 +134,7 @@ function paint(g,W,H,t,bg,P){
  const pose=(e,i,t)=>{const a0=t-e.t,L=e.L||P.L,back=rich&&O.mode===0?Math.max(0,t-(bt.land-bt.snap*.7)):0,a=a0+back*back*5.5;if(a0<0||a>=L*.985)return null;const z=1/(1-a/L);
   if(!rich)return{a0,z,x:X+e.x*z,y:Y+e.y*z,w:e.w*z,h:e.h*z,m:null};
   const r=n=>{const v=Math.sin((i+1)*n+O.seed*3.7)*43758.5453;return(v-Math.floor(v))*2-1},s1=r(12.9),s2=r(78.2),s3=r(37.7),dir=e.x<0?-1:1;
-  const out=1-.42*Math.exp(-a0*5.2)*Math.cos(a0*4.2),sw=s1*.13*(1-Math.exp(-a0/2.6)),c=Math.cos(sw),s=Math.sin(sw),fx=e.x*out*z,fy=e.y*out*z,fl=big*.0045*z;
+  const out=1-(intro?.42:.14)*Math.exp(-a0*5.2)*Math.cos(a0*4.2),sw=s1*.13*(1-Math.exp(-a0/2.6)),c=Math.cos(sw),s=Math.sin(sw),fx=e.x*out*z,fy=e.y*out*z,fl=big*.0045*z;
   const pop=live?1-.34*Math.exp(-a0*7.5)*Math.cos(a0*10):1;
   const rot=dir*(.17+.05*s2)*Math.exp(-a0*3.6)*Math.cos(a0*5)+s2*.028*Math.sin(a0*.8+s3*3)+s1*.05*clamp((z-1.4)/2,0,1);
   const yaw=dir*.95*Math.exp(-a0*3.4)*Math.cos(a0*4.4)+s3*.2*Math.sin(a0*.75+s1*3)+dir*.22*clamp((z-1.5)/2,0,1),pit=s2*.13*Math.sin(a0*.62+s2*3),cr=Math.cos(rot),sr=Math.sin(rot),kx=Math.cos(yaw),ky=Math.cos(pit),shy=Math.sin(yaw)*.13,shx=Math.sin(pit)*.1;
@@ -239,19 +243,22 @@ async function make(){
  try{await Promise.all([video(),audio()]);await out.finalize()}catch(e){dead=true;await out.cancel().catch(()=>{});throw e}finally{input?.dispose?.()}
  return{blob:new Blob([out.target.buffer],{type:'video/mp4'}),W,H,D,noSound,sec:(performance.now()-s0)/1000}}
 let ru=null;
-$('go').onclick=async()=>{if(!main){$('fMain').click();return}running=true;cancel=false;mv.pause();$('pb').value=0;$('pc').textContent='0%';$('left').textContent='';pop('dRun');try{result=await make();if(ru)URL.revokeObjectURL(ru);ru=URL.createObjectURL(result.blob);$('out').src=ru;$('info').textContent=`${result.W}×${result.H}, ${result.D.toFixed(1)}초, ${(result.blob.size/1048576).toFixed(1)}MB`+(result.noSound?'. 이 영상의 소리는 옮길 수 없어서 소리 없이 만들었어요.':'');$('saveMsg').textContent='';$('dRun').close();pop('dDone');$('out').play().catch(()=>{})}
+$('go').onclick=async()=>{if(!main){$('fMain').click();return}running=true;cancel=false;mv.pause();$('pb').value=0;$('pc').textContent='0%';$('left').textContent='';pop('dRun');try{result=await make();if(ru)URL.revokeObjectURL(ru);ru=URL.createObjectURL(result.blob);$('out').src=ru;$('info').textContent=`${result.W}×${result.H}, ${result.D.toFixed(1)}초, ${(result.blob.size/1048576).toFixed(1)}MB`+(result.noSound?'. 이 영상의 소리는 옮길 수 없어서 소리 없이 만들었어요.':'');buttons();$('dRun').close();pop('dDone');$('out').play().catch(()=>{})}
  catch(e){$('dRun').close();console.warn(e);say(e.message==='cancel'?'그만뒀어요. 다시 만들 수 있어요.':e.message==='old'?'이 휴대폰은 영상 만들기를 지원하지 않아요. 아이폰은 iOS를 업데이트하면 될 수 있어요.':'만들다가 멈췄어요. 영상 길이를 줄이거나 사진을 몇 장 빼고 다시 해 주세요.')}finally{running=false;t0=performance.now()}};
 $('back').onclick=()=>$('dDone').close();$('dDone').onclose=()=>$('out').pause();
 /* 보내기: 휴대폰 공유 창을 띄워요(카톡·문자·인스타가 그 안에 있어요). 공유 창이 없는 곳은 링크 복사 */
 const LINK='https://1053studio.co.kr/photo-fly.html',vfile=()=>new File([result.blob],'사진날리기.mp4',{type:'video/mp4'});
+/* 아이폰은 저장도 보내기도 같은 공유 창이라 단추 하나로. 안드로이드는 저장 = 내려받기, 보내기 = 공유 창 */
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1;
+const buttons=()=>{const one=IOS&&!saver&&canV();$('save').textContent=one?'저장·보내기':'저장하기';$('sendV').hidden=one;$('sendV').parentNode.style.gridTemplateColumns=one?'1fr':'';$('saveMsg').textContent=one?'「비디오 저장」을 누르면 사진첩에, 카톡을 누르면 바로 보내져요.':''};
 const canV=()=>{try{return!!(navigator.share&&navigator.canShare?.({files:[vfile()]}))}catch{return false}};
 const copy=async()=>{try{await navigator.clipboard.writeText(LINK);return true}catch{}const a=document.createElement('textarea');a.value=LINK;a.style.cssText='position:fixed;opacity:0';$('dDone').append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok};
 $('sendV').onclick=async()=>{const m=$('saveMsg');if(!canV()){m.textContent='여기서는 영상을 바로 보낼 수 없어요. 저장한 뒤 카톡에서 사진첩의 영상을 골라 보내 주세요.';return}try{await navigator.share({files:[vfile()]});m.textContent='영상을 넘겼어요.'}catch(e){m.textContent=e.name==='AbortError'?'보내기를 취소했어요.':'영상을 보내지 못했어요. 저장한 뒤 카톡에서 보내 주세요.'}};
 $('sendL').onclick=async()=>{const m=$('saveMsg');if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({title:'사진 날리기',text:'영상이랑 사진만 고르면 이런 영상이 돼요',url:LINK});m.textContent='링크를 넘겼어요.';return}catch(e){if(e.name==='AbortError'){m.textContent='보내기를 취소했어요.';return}}
  m.textContent=await copy()?'링크를 복사했어요. 카톡에 붙여 넣으면 돼요.':'이 주소를 보내 주세요: '+LINK};
 $('save').onclick=async()=>{const name='사진날리기.mp4',m=$('saveMsg');if(!saver){if(top!==self){m.textContent='이 화면에서는 저장 단추가 막혀 있어요. 위의 영상을 길게 누르면 저장할 수 있는 휴대폰도 있어요.';return}
- const f=new File([result.blob],name,{type:'video/mp4'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});m.textContent='아이폰은 「비디오 저장」을 누르면 사진 앱에 들어가요.';return}catch(e){if(e.name==='AbortError'){m.textContent='저장을 취소했어요. 다시 누르면 돼요.';return}}
- const a=document.createElement('a');a.href=ru;a.download=name;document.body.append(a);a.click();a.remove();m.textContent='내려받기 폴더에 저장했어요.';return}$('save').disabled=true;try{await saver.save({filename:name,data:result.blob});m.textContent='저장 창으로 넘겼어요. 아이폰은 「비디오 저장」을 누르면 사진 앱에 들어가요.'}catch(e){m.textContent=e.code==='declined'?'저장을 취소했어요. 다시 누르면 돼요.':e.code==='host_unavailable'?'이 앱에서는 저장이 안 돼요. 휴대폰 인터넷 앱으로 claude.ai 에서 열어 주세요.':e.code==='too_large'?'파일이 너무 커요. 길이를 줄여 다시 만들어 주세요.':'저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.'}$('save').disabled=false};
+ const f=new File([result.blob],name,{type:'video/mp4'});if(IOS&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});m.textContent='넘겼어요. 「비디오 저장」을 눌렀다면 사진첩에 있어요.';return}catch(e){if(e.name==='AbortError'){m.textContent='취소했어요. 다시 누르면 돼요.';return}}
+ const a=document.createElement('a');a.href=ru;a.download=name;document.body.append(a);a.click();a.remove();m.textContent=/Android/i.test(navigator.userAgent)?'저장했어요. 갤러리나 「다운로드」에서 볼 수 있어요.':'내려받기 폴더에 저장했어요.';return}$('save').disabled=true;try{await saver.save({filename:name,data:result.blob});m.textContent='저장 창으로 넘겼어요. 아이폰은 「비디오 저장」을 누르면 사진 앱에 들어가요.'}catch(e){m.textContent=e.code==='declined'?'저장을 취소했어요. 다시 누르면 돼요.':e.code==='host_unavailable'?'이 앱에서는 저장이 안 돼요. 휴대폰 인터넷 앱으로 claude.ai 에서 열어 주세요.':e.code==='too_large'?'파일이 너무 커요. 길이를 줄여 다시 만들어 주세요.':'저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.'}$('save').disabled=false};
 if(/KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\//i.test(navigator.userAgent)&&top===self){$('inapp').hidden=false;const k=/KAKAOTALK/i.test(navigator.userAgent),u=location.href;if(k)$('ext').href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);else if(/Android/i.test(navigator.userAgent))$('ext').href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';else{$('ext').removeAttribute('href');$('ext').textContent='오른쪽 위 ⋯ 를 눌러 사파리로 열어 주세요.'}}
 const real=()=>{if(!intro)return;intro=false;document.body.classList.remove('start');fit();t0=performance.now();scrollTo(0,0)};for(const i of['fMain','fAll'])$(i).addEventListener('change',e=>{if(e.target.files.length)real()},true);
 addEventListener('resize',fit);sync();fit();loadFont();tick();
