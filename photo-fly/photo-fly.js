@@ -98,14 +98,16 @@ function textBox(g,W,H,t){if(intro)return[Math.min(W*.7,Math.sqrt(W*H)*.52)/2+W*
 const SLOT=[[-.9,.155,-.17],[-.5,.27,.075],[.62,-.27,.2],[.82,-.2,-.105],[1.45,.13,.2],[2.2,-.33,.0],[4.45,.09,.27],[4.65,.19,-.13],[4.9,.03,-.23],[7.3,-.24,.19],[7.55,.31,.07],[8.95,-.21,-.12],[9.3,.03,-.24],[9.85,.18,.24]];
 /* 디테일 살리기: 숫자가 먼저 자리 잡고, 그다음 사진이 차례로 터져 나와요 */
 const late=(ev,gap)=>{if(O.rich||intro)return;let k=.62;for(const e of ev)if(e.t<k){e.t=k;k+=gap}else break};
+/* 가운데 비우기: 가로는 폭 30%를 위아래로 길게, 세로·정사각은 숫자 둘레와 주인공 상체만큼. 사진은 바깥으로만 가까워져서 끝까지 안 들어와요 */
+const away=(ev,W,H)=>{const wide=W>H*1.1,bx=W*(wide?.15:.17),by=H*(wide?.3:.16);ev.forEach((e,i)=>{e.x*=1.15;e.y*=1.15;const ox=bx+e.w/2-Math.abs(e.x),oy=by+e.h/2-Math.abs(e.y);if(ox<=0||oy<=0)return;const v=Math.sin((i+1)*41.3)*9871.3,j=v-Math.floor(v);if(wide?e.y>0&&i%5===2:oy/H<ox/W)e.y+=(e.y<0?-1:1)*(oy+j*H*(wide?0:.05));else e.x+=(e.x<0?-1:1)*(ox+j*W*(wide?.09:.05))})};
 function buildA(W,H){if(!list().length)return{ev:[],L:9};const T=list(),n=T.length,D=total(),z=D/13.35,ev=[];let s=O.seed*7919+13;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;const N=Math.min(Math.max(Math.round(14*Math.max(.5,z)),tiles.length?n:0),Math.max(6,Math.round(D*2.6))),base=Math.sqrt(W*H)*.1875*O.size;
  let ord=T.map((_,i)=>i);if(O.seed)for(let k=n-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[ord[k],ord[j]]=[ord[j],ord[k]]}
- const last=Math.max(D-3.5,D*.6);for(let i=0;i<N;i++){const u=N===1?0:i*13/(N-1),a=Math.floor(u),A=SLOT[a],B=SLOT[Math.min(13,a+1)],q=SLOT[(i+(i>=14?Math.floor(i/14)*5:0))%14],t=(A[0]+(B[0]-A[0])*(u-a))/9.85*last,k=ord[i%n],c=crop(T[k]),w=base*Math.sqrt(c.a/1.5),j=i>=14?.07:0;
-  ev.push({t,k,x:(q[1]+(rnd()-.5)*j)*W,y:(q[2]+(rnd()-.5)*j)*H,w,h:w/c.a,L:(6.2+rnd()*2.6)/O.speed})}late(ev,.13);return{ev,L:9}}
+ const last=Math.max(D-2.2,D*.65);for(let i=0;i<N;i++){const u=N===1?0:i*13/(N-1),a=Math.floor(u),A=SLOT[a],B=SLOT[Math.min(13,a+1)],q=SLOT[(i+(i>=14?Math.floor(i/14)*5:0))%14],t=(A[0]+(B[0]-A[0])*(u-a))/9.85*last,k=ord[i%n],c=crop(T[k]),w=base*Math.sqrt(c.a/1.5),j=i>=14?.07:0;
+  ev.push({t,k,x:(q[1]+(rnd()-.5)*j)*W,y:(q[2]+(rnd()-.5)*j)*H,w,h:w/c.a,L:(6.2+rnd()*2.6)/O.speed})}away(ev,W,H);late(ev,.13);return{ev,L:9}}
 
 /* 순서표: 언제, 어느 사진이, 가운데에서 얼마나 떨어져 나오나. 사진은 뒤에서 앞으로 일정하게 다가오는 원근(크기 = 1/(1-지난 시간/수명)) */
 function build(g,W,H){if(!list().length)return{ev:[],L:9};if(O.mode===0&&!intro)return buildA(W,H);
- const L=4.07/O.speed,T=list(),n=T.length,D=total(),on=clamp(n,5,20),step=L*.7/on,end=D>L*1.8?D-L*.9:D*.5;let s=O.seed*7919+13;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+ const L=4.07/O.speed,T=list(),n=T.length,D=total(),on=clamp(n,5,20),step=L*.7/on,end=D>L*1.8?D-L*(intro?.9:.5):D*.6;let s=O.seed*7919+13;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
  const base=Math.sqrt(W*H)*.107*O.size,ev=[];let order=[],last=[],i=0;
  for(let t=-L*.92;t<end;t+=step*(.75+rnd()*.5),i++){
   if(!order.length){order=T.map((_,k)=>k);for(let k=n-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[order[k],order[j]]=[order[j],order[k]]}
@@ -116,7 +118,7 @@ function build(g,W,H){if(!list().length)return{ev:[],L:9};if(O.mode===0&&!intro)
   const ox=bx+w/2-Math.abs(x),oy=by+h/2-Math.abs(y);   /* 글자와 겹치면 가까운 쪽으로 밀어내요. 커져도 그 방향으로만 멀어져서 글자를 안 가려요 */
   if(ox>0&&oy>0){if(ox/W<oy/H)x+=(x<0?-1:1)*ox;else y+=(y<0?-1:1)*oy}
   ev.push({t,k,x,y,w,h})}
- late(ev,.085);return{ev,L}}
+ if(!intro)away(ev,W,H);late(ev,.085);return{ev,L}}
 function key(W,H){return[W,H,intro,O.mode,O.rich,O.from,O.to,O.sub,O.subOn,O.days,O.way,main?1:0,O.font,O.tsize,O.shape,O.speed,O.size,O.len,O.start,O.seed,tiles.length,main?.id].join('|')}
 
 function paint(g,W,H,t,bg,P){
@@ -209,7 +211,9 @@ for(const[i,k]of[['from','from'],['to','to'],['sub','sub']])$(i).oninput=e=>{O[k
 $('add').onclick=()=>$('fAll').click();$('chg').onclick=()=>$('fMain').click();$('mix').onclick=()=>O.seed++;$('clr').onclick=()=>{tiles=[];strip();$('media').hidden=true;sync();say('사진을 모두 뺐어요. 다시 골라 주세요.')};
 $('fAll').onchange=async e=>{const f=[...e.target.files];e.target.value='';await take(f)};
 $('fMain').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;say('메인 영상을 여는 중');try{await setMain(f);say(tiles.length?'미리보기를 끌면 글자 자리가 옮겨져요.':'이제 날아갈 사진을 골라 주세요. 숫자만 원하면 사진 없이 만들어도 돼요.')}catch{say('이 파일은 휴대폰에서 열 수 없어요. 다른 영상을 골라 주세요.')}sync()};
-let ed=null;function edit(p){ed=p;const c=$('ec');c.width=p.w;c.height=p.h;eDraw();$('dEdit').showModal()}
+/* 창이 열릴 때 단추 대신 창에 자리를 줘서, 누르지도 않은 단추에 테두리가 안 생기게 */
+const pop=id=>{const d=$(id);d.showModal();d.focus({preventScroll:true})};
+let ed=null;function edit(p){ed=p;const c=$('ec');c.width=p.w;c.height=p.h;eDraw();pop('dEdit')}
 function eDraw(){const g=$('ec').getContext('2d'),p=ed,c=crop(p);g.globalAlpha=1;g.drawImage(p.c,0,0,p.w,p.h);g.fillStyle='#000a';g.beginPath();g.rect(0,0,p.w,p.h);g.rect(c.x,c.y,c.w,c.h);g.fill('evenodd')}
 {let on=0;const mvt=e=>{const r=$('ec').getBoundingClientRect();ed.fx=clamp((e.clientX-r.left)/r.width,0,1);ed.fy=clamp((e.clientY-r.top)/r.height,0,1);ed.hand=1;eDraw()};$('ec').onpointerdown=e=>{on=1;$('ec').setPointerCapture(e.pointerId);mvt(e)};$('ec').onpointermove=e=>on&&mvt(e);$('ec').onpointerup=$('ec').onpointercancel=()=>on=0}
 $('eOk').onclick=()=>$('dEdit').close();$('eDel').onclick=()=>{tiles=tiles.filter(p=>p!==ed);plan=null;$('dEdit').close();sync()};$('dEdit').onclose=()=>{strip();plan=null};
@@ -235,7 +239,7 @@ async function make(){
  try{await Promise.all([video(),audio()]);await out.finalize()}catch(e){dead=true;await out.cancel().catch(()=>{});throw e}finally{input?.dispose?.()}
  return{blob:new Blob([out.target.buffer],{type:'video/mp4'}),W,H,D,noSound,sec:(performance.now()-s0)/1000}}
 let ru=null;
-$('go').onclick=async()=>{if(!main){$('fMain').click();return}running=true;cancel=false;mv.pause();$('pb').value=0;$('pc').textContent='0%';$('left').textContent='';$('dRun').showModal();try{result=await make();if(ru)URL.revokeObjectURL(ru);ru=URL.createObjectURL(result.blob);$('out').src=ru;$('info').textContent=`${result.W}×${result.H}, ${result.D.toFixed(1)}초, ${(result.blob.size/1048576).toFixed(1)}MB`+(result.noSound?'. 이 영상의 소리는 옮길 수 없어서 소리 없이 만들었어요.':'');$('saveMsg').textContent='';$('dRun').close();$('dDone').showModal();$('out').play().catch(()=>{})}
+$('go').onclick=async()=>{if(!main){$('fMain').click();return}running=true;cancel=false;mv.pause();$('pb').value=0;$('pc').textContent='0%';$('left').textContent='';pop('dRun');try{result=await make();if(ru)URL.revokeObjectURL(ru);ru=URL.createObjectURL(result.blob);$('out').src=ru;$('info').textContent=`${result.W}×${result.H}, ${result.D.toFixed(1)}초, ${(result.blob.size/1048576).toFixed(1)}MB`+(result.noSound?'. 이 영상의 소리는 옮길 수 없어서 소리 없이 만들었어요.':'');$('saveMsg').textContent='';$('dRun').close();pop('dDone');$('out').play().catch(()=>{})}
  catch(e){$('dRun').close();console.warn(e);say(e.message==='cancel'?'그만뒀어요. 다시 만들 수 있어요.':e.message==='old'?'이 휴대폰은 영상 만들기를 지원하지 않아요. 아이폰은 iOS를 업데이트하면 될 수 있어요.':'만들다가 멈췄어요. 영상 길이를 줄이거나 사진을 몇 장 빼고 다시 해 주세요.')}finally{running=false;t0=performance.now()}};
 $('back').onclick=()=>$('dDone').close();$('dDone').onclose=()=>$('out').pause();
 /* 보내기: 휴대폰 공유 창을 띄워요(카톡·문자·인스타가 그 안에 있어요). 공유 창이 없는 곳은 링크 복사 */
