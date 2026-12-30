@@ -103,6 +103,12 @@ const plan=o=>{const n=Math.max(1,o.n),E=o.flip||.33,d=o.hold+E,q=1/(o.rush||1),
  return{D,S:Z,E,d,n,p,hit,at(t){const v=p(t),ls=T.length&&Z?T.filter(a=>a[0]<Z).pop():0;return{p:v,/* 다르륵 도는 동안은 아무도 솟지 않고, 마지막 한 장만 들어오면서 한 번 솟아요 */pop:!ls?1:sm(ls[0]+ls[1]*.42,Z+.075,t),i:((Math.round(v)%n)+n)%n}}}};
 return{make,plan,CH,SKY}})();
 
+/* 쪽을 떠날 때 그래픽 놓아 주기 (모든 툴킷 공용, app.js 맨 앞에 똑같이 들어 있음. 고치면 세 곳 다).
+   2026-12-31: 사파리는 뒤로 가기용으로 앞 쪽을 통째로 들고 있을 수 있어서, 떠날 때 그래픽 메모리를 바로 돌려줘요(안전장치. 폰 시험에서 이것 하나로 차이가 나는지는 확인 못 함).
+   떠날 때 그림을 모두 지우고, 뒤로 와서 다시 보이면 새로 열어요(고른 것은 저장돼 있어 그대로 나와요) */
+(()=>{const L=new Set;for(const K of[self.HTMLCanvasElement,self.OffscreenCanvas]){if(!K)continue;const P=K.prototype,G=P.getContext;P.getContext=function(t,...a){const g=G.call(this,t,...a);if(g&&/webgl/.test(t)&&!g.__t){for(const q of L)if(q.isContextLost())L.delete(q);const T=g.__t=new Map;for(const[n,d]of[['createTexture','deleteTexture'],['createRenderbuffer','deleteRenderbuffer'],['createBuffer','deleteBuffer']]){const c=g[n],x=g[d];g[n]=function(){const o=c.call(g);if(o)T.set(o,x);return o};g[d]=function(o){T.delete(o);return x.call(g,o)}}L.add(g)}return g}}
+addEventListener('pagehide',()=>{for(const g of L)try{for(const[o,x]of g.__t)x.call(g,o);g.getExtension('WEBGL_lose_context')?.loseContext();g.canvas.width=g.canvas.height=1}catch{}L.clear();document.querySelectorAll('canvas').forEach(c=>{try{c.width=c.height=1}catch{}})});
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()})})();
 {
 const $=i=>document.getElementById(i),cv=$('cv'),MB='https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
