@@ -1,0 +1,7 @@
+사진 넘기기 (photo-flip) third-party notices
+
+Mediabunny - Copyright Vanilagy and contributors - Mozilla Public License 2.0
+  https://github.com/Vanilagy/mediabunny
+Fonts (loaded from Google Fonts, SIL Open Font License 1.1): Nanum Pen Script, Gaegu, Hi Melody, Nanum Myeongjo,
+  Reenie Beanie, Caveat, Gochi Hand, Inter, Playfair Display, Zen Kurenaido, Klee One, Yomogi, Noto Sans JP, Shippori Mincho
+Pretendard - Copyright Kil Hyung-jin - SIL Open Font License 1.1
