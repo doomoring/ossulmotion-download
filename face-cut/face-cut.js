@@ -107,12 +107,12 @@ function choose(V,K){const md=k=>{const A=V.map(p=>p.faces[0][k]).filter(v=>v>=0
  for(const p of V)if(p.off)drop(p)}
 /* 담아 두기는 뒤에서. 메모리 때문에 네 장까지만 밀려 있게 */
 const late=[];async function addOne(c,name){const bl=blob(c);bl.catch(()=>{});late.push(bl);if(late.length>4)await late.shift().catch(()=>{});const p={blob:bl,w:c.width,h:c.height,faces:await findFaces(c),pick:0,hand:null,name};if(p.faces.length)await prep(p,c);else{const z=144/Math.min(c.width,c.height);p.th=mk(144,144);p.th.getContext('2d').drawImage(c,(144-c.width*z)/2,(144-c.height*z)/2,c.width*z,c.height*z)}return p}
-async function take(files){const fs=[...files];if(!fs.length)return;busy++;let bad=0,over=0,none=0,vn=0,film=0;sync();try{$('media').hidden=false;say('얼굴 찾기 준비하는 중');try{await ai()}catch(e){console.warn(e);say('얼굴 찾기를 불러오지 못했어요. 인터넷을 확인하고 다시 골라 주세요.');return'net'}
+async function take(files){const fs=[...files];if(!fs.length)return;busy++;let bad=0,over=0,none=0,vn=0,film=0;const start=tiles.length,many=fs.filter(isV).length>1;sync();try{$('media').hidden=false;say('얼굴 찾기 준비하는 중');try{await ai()}catch(e){console.warn(e);say('얼굴 찾기를 불러오지 못했어요. 인터넷을 확인하고 다시 골라 주세요.');return'net'}
  for(let i=0;i<fs.length;i++){if(on().length>=MAX||tiles.length>=ALL){over+=fs.length-i;break}const f=fs[i];say(`얼굴 찾는 중 ${i+1} / ${fs.length}`);try{
-  if(isV(f)){const V=[],K=Math.min(fs.length>1?12:30,MAX-on().length);let w=0;await frames(f,Math.min(fs.length>1?20:48,ALL-tiles.length),async(c,k,N)=>{expect=on().length-V.length+N;say(`영상에서 얼굴 찾는 중 ${k+1} / ${N}`);const p=await addOne(c);w=1;if(p.c){V.push(p);tiles.push(p);strip()}}).finally(()=>{expect=0;if(V.length)choose(V,K);film+=V.length});if(!w)bad++;else if(!V.length)vn++}
+  if(isV(f)){const V=[],K=Math.min(many?12:30,MAX-on().length);let w=0;await frames(f,Math.min(many?20:48,ALL-tiles.length),async(c,k,N)=>{expect=on().length-V.length+N;say(`영상에서 얼굴 찾는 중 ${k+1} / ${N}`);const p=await addOne(c);w=1;if(p.c){V.push(p);tiles.push(p);strip()}}).finally(()=>{expect=0;if(V.length)choose(V,K);film+=V.length});if(!w)bad++;else if(!V.length)vn++}
   else{const p=await addOne(await readImg(f,2600));if(!p.c)none++;tiles.push(p);strip()}}catch(e){console.warn(e);bad++}await nap()}
  }finally{busy--}
- say('');tones();strip();sync();await recut();const A=[none?`얼굴을 못 찾은 사진이 ${none}장 있어요. 그 사진을 눌러 눈을 찍어 주세요.`:'',vn?`얼굴이 안 보이는 영상 ${vn}개는 뺐어요.`:'',bad?`${bad}개는 이 ${DEV}에서 열 수 없는 파일이라 뺐어요.`:'',over?`${MAX}장까지라 ${over}장은 뺐어요.`:''].filter(Boolean).join(' ');say(A||'얼굴이 여럿이면 사진을 눌러 고를 수 있어요.');if(film)choice(1)}
+ say('');tones();strip();sync();await recut();const A=[none?`얼굴을 못 찾은 사진이 ${none}장 있어요. 그 사진을 눌러 눈을 찍어 주세요.`:'',vn?`얼굴이 안 보이는 영상 ${vn}개는 뺐어요.`:'',bad?`${bad}개는 이 ${DEV}에서 열 수 없는 파일이라 뺐어요.`:'',over?`${MAX}장까지라 ${over}개는 못 넣었어요.`:''].filter(Boolean).join(' ');say(A||'얼굴이 여럿이면 사진을 눌러 고를 수 있어요.');if(film){choice(1);const g=$('grid'),b=g.children[start];if(start&&b)g.scrollTop=b.offsetTop-4}}
 
 /* ───── 되살리기: 고른 사진을 이 기기 안에만 하루 둬요 ───── */
 let db=null,live=false,has=new Set,sT=0;const DAY=864e5;
