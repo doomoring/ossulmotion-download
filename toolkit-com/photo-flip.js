@@ -103,6 +103,10 @@ const plan=o=>{const n=Math.max(1,o.n),E=o.flip||.33,d=o.hold+E,q=1/(o.rush||1),
  return{D,S:Z,E,d,n,p,hit,at(t){const v=p(t),ls=T.length&&Z?T.filter(a=>a[0]<Z).pop():0;return{p:v, pop:!ls?1:sm(ls[0]+ls[1]*.42,Z+.075,t),i:((Math.round(v)%n)+n)%n}}}};
 return{make,plan,CH,SKY}})();
 
+ 
+(()=>{const L=new Set;for(const K of[self.HTMLCanvasElement,self.OffscreenCanvas]){if(!K)continue;const P=K.prototype,G=P.getContext;P.getContext=function(t,...a){const g=G.call(this,t,...a);if(g&&/webgl/.test(t)&&!g.__t){for(const q of L)if(q.isContextLost())L.delete(q);const T=g.__t=new Map;for(const[n,d]of[['createTexture','deleteTexture'],['createRenderbuffer','deleteRenderbuffer'],['createBuffer','deleteBuffer']]){const c=g[n],x=g[d];g[n]=function(){const o=c.call(g);if(o)T.set(o,x);return o};g[d]=function(o){T.delete(o);return x.call(g,o)}}L.add(g)}return g}}
+addEventListener('pagehide',()=>{for(const g of L)try{for(const[o,x]of g.__t)x.call(g,o);g.getExtension('WEBGL_lose_context')?.loseContext();g.canvas.width=g.canvas.height=1}catch{}L.clear();document.querySelectorAll('canvas').forEach(c=>{try{c.width=c.height=1}catch{}})});
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()})})();
 {
 const $=i=>document.getElementById(i),cv=$('cv'),MB='https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
