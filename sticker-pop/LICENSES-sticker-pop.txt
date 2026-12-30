@@ -1,0 +1,13 @@
+스티커 뿌리기 (sticker-pop) third-party notices
+
+MODNet (converted and quantized weights) - Copyright ZHKKKe - Apache License 2.0
+  https://github.com/ZHKKKe/MODNet
+MediaPipe Tasks Vision, BlazeFace, Pose Landmarker, Selfie Segmenter - Copyright The MediaPipe Authors - Apache License 2.0
+  https://github.com/google-ai-edge/mediapipe
+Mediabunny - Copyright Vanilagy and contributors - Mozilla Public License 2.0
+  https://github.com/Vanilagy/mediabunny
+Pretendard - Copyright Kil Hyung-jin - SIL Open Font License 1.1
+
+Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
+Mozilla Public License 2.0: https://www.mozilla.org/MPL/2.0/
+SIL Open Font License 1.1: https://openfontlicense.org
