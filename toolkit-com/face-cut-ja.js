@@ -1,3 +1,9 @@
+ 
+(()=>{if(window.OSGL)return;const C=window.HTMLCanvasElement,F=window.OffscreenCanvas,O=C.prototype.getContext,seen=new WeakSet;
+const live=(t,p)=>{const c=document.createElement('canvas');c.width=c.height=1;let g=null;try{g=O.call(c,t,p?{powerPreference:p}:{})}catch{}const ok=!!g&&!g.isContextLost();if(ok)g.getExtension('WEBGL_lose_context')?.loseContext();return ok};
+const pick=(t,a)=>{const w=a&&a.powerPreference||'default';if(live(t,w))return a;for(const p of['high-performance','default'])if(p!==w&&live(t,p)){OSGL.way=p;return{...a,powerPreference:p}}return a};
+window.OSGL={way:'',dead:()=>!live('webgl2')&&!live('webgl2','high-performance')};
+for(const K of[C,F])if(K){const G=K.prototype.getContext;K.prototype.getContext=function(t,a){if((t==='webgl2'||t==='webgl')&&!seen.has(this)){seen.add(this);a=pick(t,a)}return G.call(this,t,a)}}})();
 {
 const $=i=>document.getElementById(i),cv=$('cv'),MB='https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c},smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
@@ -185,10 +191,11 @@ let cancel=false,result=null;$('stop').onclick=()=>cancel=true;$('dRun').oncance
 async function make(){const M=await import(MB),fps=30,D=O.len,N=Math.round(D*fps);let[W,H]=size(1080),rate=16e6;
  if(!await M.canEncodeVideo('avc',{width:W,height:H,bitrate:rate})){[W,H]=size(720);rate=8e6;if(!await M.canEncodeVideo('avc',{width:W,height:H,bitrate:rate}))throw Error('old')}
  const c=mk(W,H),g=c.getContext('2d',{alpha:false}),P=build(W,H),out=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target:new M.BufferTarget()}),vs=new M.CanvasSource(c,{codec:'avc',bitrate:rate,keyFrameInterval:1});out.addVideoTrack(vs,{frameRate:fps});await out.start();const s0=performance.now();
- try{let was=-1;for(let i=0;i<N;i++){if(cancel)throw Error('cancel');const k=Math.floor(i/P.st);if(k!==was){paint(g,W,H,i/fps,P);was=k}await vs.add(i/fps,1/fps);const q=(i+1)/N;$('pb').value=q;$('pc').textContent=Math.floor(q*99)+'%';if(i>20){const r=(performance.now()-s0)/q*(1-q)/1000;$('left').textContent=r<2?"もうすぐ完成です":`残り約${Math.ceil(r)}秒`}if(i%4===0)await nap()}vs.close();await out.finalize()}catch(e){await out.cancel().catch(()=>{});throw e}
+ try{let was=-1;for(let i=0;i<N;i++){if(cancel)throw Error('cancel');const k=Math.floor(i/P.st);if(k!==was){paint(g,W,H,i/fps,P);was=k}await vs.add(i/fps,1/fps);const q=(i+1)/N;$('pb').value=q;$('pc').textContent=Math.floor(q*99)+'%';if(i>20){const r=(performance.now()-s0)/q*(1-q)/1000;$('left').textContent=r<2?"もうすぐ完成です":`残り約${Math.ceil(r)}秒`}if(i%4===0)await nap()}vs.close();await out.finalize()}catch(e){await out.cancel().catch(()=>{});throw e}finally{c.width=c.height=1}
  return{blob:new Blob([out.target.buffer],{type:'video/mp4'}),W,H,D,sec:(performance.now()-s0)/1000}}
 let ru=null;
-$('go').onclick=async()=>{if(!tiles.length){$('fAll').click();return}running=true;cancel=false;$('pb').value=0;$('pc').textContent='0%';$('left').textContent='';pop('dRun');try{result=await make();if(ru)URL.revokeObjectURL(ru);ru=URL.createObjectURL(result.blob);$('out').src=ru;$('info').textContent=`${result.W}×${result.H}、​${result.D.toFixed(1)}秒、​${(result.blob.size/1048576).toFixed(1)}MB。​音楽は​投稿するときに​付けてください。`;buttons();$('dRun').close();pop('dDone');$('out').play().catch(()=>{})}
+ const twice=async f=>{for(let i=0;;i++)try{return await f()}catch(e){if(i>1||cancel||['cancel','none','old'].includes(e.message))throw e;console.warn('retry',e);await new Promise(r=>setTimeout(r,3000*(i+1)));if(cancel)throw Error('cancel')}};
+$('go').onclick=async()=>{if(!tiles.length){$('fAll').click();return}running=true;cancel=false;$('pb').value=0;$('pc').textContent='0%';$('left').textContent='';pop('dRun');try{result=await twice(make);if(ru)URL.revokeObjectURL(ru);ru=URL.createObjectURL(result.blob);$('out').src=ru;$('info').textContent=`${result.W}×${result.H}、​${result.D.toFixed(1)}秒、​${(result.blob.size/1048576).toFixed(1)}MB。​音楽は​投稿するときに​付けてください。`;buttons();$('dRun').close();pop('dDone');$('out').play().catch(()=>{})}
  catch(e){$('dRun').close();console.warn(e);say(e.message==='cancel'?"中止しました。​もう一度作れます。":e.message==='old'?DEV==="パソコン"?"このブラウザでは​動画を​作れません。​最新の​Chromeか​Safariで​開いてください。":"この端末では​動画を​作れません。​iPhoneはiOSを​更新すると​使えることがあります。":"途中で​止まりました。​動画を​短くするか、​写真を​何枚か​外して​もう一度お試しください。")}finally{running=false;t0=performance.now();shown=''}};
 $('back').onclick=()=>$('dDone').close();$('dDone').onclose=()=>$('out').pause();
 const LINK='https://1053studio.com/face-cut-ja.html',NAME="顔そろえカット.mp4",vfile=()=>new File([result.blob],NAME,{type:'video/mp4'});
